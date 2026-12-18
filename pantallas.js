@@ -214,7 +214,7 @@ function vistaAjustes(ui) {
     apagada: '<p>Todavía no está conectada. Los datos quedan solo en este dispositivo hasta que sigas los pasos del archivo README.</p>',
     cargando: '<p>Conectando…</p>',
     fuera: '<p>Entrá con tu cuenta de Google en la PC y en el celular para ver lo mismo en los dos.</p><button class="boton" data-accion="entrar">Entrar con Google</button>',
-    dentro: `<p>Conectado como ${esc(ui.nube.usuario)}. ${n ? plural(n, 'cambio por subir', 'cambios por subir') + '.' : 'Todo al día.'}</p><button class="boton" data-accion="salir">Cerrar sesión</button>`,
+    dentro: `<p>Conectado como ${esc(ui.nube.usuario)}. ${n ? plural(n, 'cambio por subir', 'cambios por subir') + '.' : ui.nube.bajando ? 'Bajando tus datos…' : 'Todo al día.'}</p><button class="boton" data-accion="salir">Cerrar sesión</button>`,
   }[ui.nube.estado];
   return {
     cabecera: '<h1>Ajustes</h1>',

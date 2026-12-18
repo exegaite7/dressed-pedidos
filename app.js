@@ -58,7 +58,7 @@ function dibujarNube() {
   const e = ui.nube.estado;
   let t = 'Solo en este dispositivo';
   if (e === 'cargando') t = 'Conectando…';
-  if (e === 'dentro') t = !navigator.onLine ? `Sin internet${n ? `, ${plural(n, 'cambio', 'cambios')} por subir` : ''}` : n ? 'Subiendo cambios…' : 'Sincronizado';
+  if (e === 'dentro') t = !navigator.onLine ? `Sin internet${n ? `, ${plural(n, 'cambio', 'cambios')} por subir` : ''}` : ui.nube.bajando ? 'Bajando tus datos…' : n ? 'Subiendo cambios…' : 'Sincronizado';
   if (ui.nube.error) t = 'Revisar conexión';
   // Sin sesión, ese mismo lugar es el botón para entrar: en Ajustes quedaba
   // escondido y nadie lo encontraba.

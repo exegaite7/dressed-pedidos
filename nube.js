@@ -84,7 +84,7 @@ async function iniciar() {
         listos.add(tipo);
         subir();
       }
-      app.setNube({});
+      app.setNube({ bajando: listos.size < TIPOS.length });
     }, e => {
       console.error(e);
       app.setNube({ error: `No se pudieron leer tus datos (${e.code}). ¿Publicaste las reglas de Firestore?` });
@@ -125,7 +125,9 @@ async function iniciar() {
     }
     datos.dueno = uid;
     escribirLibreta();
-    app.setNube({ estado: 'dentro', usuario: persona.email || persona.displayName || 'tu cuenta', error: '' });
+    // Hasta que el servidor conteste por las tres cajas no decimos "Sincronizado":
+    // en un celular nuevo la lista está vacía y parecería que se perdió todo.
+    app.setNube({ estado: 'dentro', bajando: true, usuario: persona.email || persona.displayName || 'tu cuenta', error: '' });
     app.dibujar();
     cortar = TIPOS.map(escuchar);
   });
