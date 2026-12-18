@@ -1,14 +1,14 @@
 // =========================================================
-// Pegá acá los datos de TU proyecto de Firebase (pasos en README.md).
+// Datos de TU proyecto de Firebase (pasos en README.md).
 // No es una contraseña: solo dice a qué proyecto conectarse. Lo que
 // protege tus datos son las reglas de firestore.rules.
-// Mientras diga PEGAR_ACA, la página funciona solo en este dispositivo.
+// Si apiKey dice PEGAR_ACA, la página funciona solo en este dispositivo.
 // =========================================================
 export const firebaseConfig = {
-  apiKey: 'PEGAR_ACA',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: '',
+  apiKey: 'AIzaSyBSWVA0vrNqH-Jsv-wiuzshoa7iHul0ppU',
+  authDomain: 'dressed-pedidos.firebaseapp.com',
+  projectId: 'dressed-pedidos',
+  storageBucket: 'dressed-pedidos.firebasestorage.app',
+  messagingSenderId: '20479375874',
+  appId: '1:20479375874:web:9eb5ad5002c43a176d851b',
 };
