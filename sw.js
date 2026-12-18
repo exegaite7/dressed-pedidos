@@ -5,12 +5,12 @@
 // internet. Guarda una copia de los archivos y, si no hay señal, los
 // entrega él. No guarda pedidos: eso lo hace datos.js.
 // =========================================================
-const CAJA = 'dressed-v5';
+const CAJA = 'dressed-v6';
 const ARCHIVOS = ['./', 'index.html', 'estilos.css', 'datos.js', 'pantallas.js', 'app.js', 'nube.js', 'firebase-config.js',
   'manifest.webmanifest', 'logo.png', 'icono-64.png', 'icono-180.png', 'icono-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CAJA).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CAJA).then(c => c.addAll(ARCHIVOS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -21,7 +21,9 @@ self.addEventListener('activate', e => {
 // responde en 3 segundos, la copia guardada.
 async function primeroInternet(pedido) {
   const caja = await caches.open(CAJA);
-  const red = fetch(pedido).then(r => { if (r.ok) caja.put(pedido, r.clone()); return r; });
+  // 'no-cache' = preguntar siempre si hay algo nuevo. Sin esto, el navegador
+  // puede mostrar hasta 10 minutos una versión vieja de la página.
+  const red = fetch(pedido, { cache: 'no-cache' }).then(r => { if (r.ok) caja.put(pedido, r.clone()); return r; });
   const copia = await caja.match(pedido, { ignoreSearch: true });
   if (!copia) return red;
   const espera = new Promise(ok => setTimeout(() => ok(copia), 3000));

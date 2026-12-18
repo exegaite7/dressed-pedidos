@@ -60,7 +60,16 @@ function dibujarNube() {
   if (e === 'cargando') t = 'Conectando…';
   if (e === 'dentro') t = !navigator.onLine ? `Sin internet${n ? `, ${plural(n, 'cambio', 'cambios')} por subir` : ''}` : n ? 'Subiendo cambios…' : 'Sincronizado';
   if (ui.nube.error) t = 'Revisar conexión';
-  document.querySelectorAll('.nube').forEach(x => { x.textContent = t; });
+  // Sin sesión, ese mismo lugar es el botón para entrar: en Ajustes quedaba
+  // escondido y nadie lo encontraba.
+  const entrar = e === 'fuera' && !ui.nube.error;
+  if (entrar) t = 'Entrar con Google';
+  document.querySelectorAll('.nube').forEach(x => {
+    x.textContent = t;
+    const boton = x.closest('button');
+    boton.dataset.accion = entrar ? 'entrar' : 'ir';
+    boton.classList.toggle('falta-entrar', entrar);
+  });
 }
 
 function ir(vista, filtro = '', busqueda = '') {

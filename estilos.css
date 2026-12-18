@@ -70,6 +70,8 @@ nav [aria-current] .icono { color: var(--dorado); }
 #cuantos-deben:empty { display: none; }
 .cuenta { margin-top: auto; display: flex; align-items: center; gap: var(--e3); padding: var(--e2); text-align: left; background: var(--hoja); border: 1px solid var(--linea); border-radius: var(--radio); transition: border-color var(--rapido); }
 .cuenta:hover { border-color: var(--borde); }
+.falta-entrar, .falta-entrar:hover { border-color: var(--dorado); }
+.falta-entrar .nube, .falta-entrar.nube { color: var(--dorado); font-weight: 600; }
 .cuenta .avatar { color: var(--dorado); background: #000; }
 .cuenta .avatar .icono { fill: currentColor; }
 .cuenta > :last-child { display: grid; line-height: 1.3; }
