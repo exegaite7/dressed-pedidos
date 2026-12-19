@@ -481,6 +481,30 @@ function formPago(p) {
     ${pieModal('Registrar pago')}</form>`;
 }
 
+// ---------- Ventana: borrar un cliente que tiene pedidos o compras ----------
+function formBorrarCliente(c) {
+  const n = pedidosDe(c.id).length;
+  const pts = puntosDe(c);
+  const deuda = deudaDe(c.id);
+  const tiene = [n && plural(n, 'pedido', 'pedidos'), pts && plural(pts, 'compra acumulada', 'compras acumuladas')].filter(Boolean).join(' y ');
+  // Arriba los que comparten el nombre de pila: casi siempre el repetido es uno de esos
+  const pila = x => simple(x.nombre).split(' ')[0];
+  const otros = clientes().filter(x => x.id !== c.id);
+  const fila = x => `<option value="${esc(x.id)}">${esc(x.nombre)} (${plural(pedidosDe(x.id).length, 'pedido', 'pedidos')})</option>`;
+  const parecidos = otros.filter(x => pila(x) === pila(c));
+  return `<form id="form-borrar" novalidate>${cabezaModal('Borrar a ' + esc(c.nombre))}
+    <div class="modal-cuerpo">
+      <p>Tiene ${tiene}${deuda ? ` y debe <strong class="rojo">${plata(deuda)}</strong>` : ''}.</p>
+      ${opciones('¿Qué hacemos con eso?', 'destino', [['pasar', 'Pasarlo a otro cliente'], ['dejar', 'Borrar solo la ficha']], 'pasar')}
+      <div class="campo" id="zona-pasar"><label for="f-otro">¿A quién?</label><select id="f-otro" name="otro">
+        <option value="">Elegí un cliente</option>
+        ${parecidos.length ? `<optgroup label="Nombre parecido">${parecidos.map(fila).join('')}</optgroup>` : ''}
+        <optgroup label="Todos">${otros.filter(x => !parecidos.includes(x)).map(fila).join('')}</optgroup></select></div>
+      <p class="ayuda" id="info-borrar" aria-live="polite"></p>
+    </div>
+    ${pieModal('Borrar cliente')}</form>`;
+}
+
 // ---------- Ventana: cliente ----------
 function formCliente(c, esNuevo = false) {
   const lista = pedidosDe(c.id);
@@ -498,7 +522,7 @@ function formCliente(c, esNuevo = false) {
       ${esNuevo ? '' : `<div class="campo"><span class="etiqueta">Pedidos</span>${lista.length ? `<ul class="pagos">${lista.map(p => `<li>
         <button type="button" class="enlace" data-accion="editar" data-id="${esc(p.id)}">#${p.num} ${esc(p.producto)}</button><span class="sublinea">${plata(p.total)}</span>
         <span class="${resta(p) ? 'rojo' : 'sublinea'}">${resta(p) ? 'Debe ' + plata(resta(p)) : 'Pagado'}</span></li>`).join('')}</ul>` : '<p class="sublinea">Sin pedidos todavía</p>'}</div>`}
-      ${lista.length || esNuevo ? '' : '<button type="button" class="enlace rojo borrar" data-accion="borrar-cliente">Borrar cliente</button>'}
+      ${esNuevo ? '' : '<button type="button" class="enlace rojo borrar" data-accion="borrar-cliente">Borrar cliente</button>'}
     </div>
     ${pieModal(esNuevo ? 'Guardar cliente' : 'Guardar cambios')}</form>`;
 }

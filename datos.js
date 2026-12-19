@@ -227,6 +227,27 @@ const puntosDe = c => Math.max(0, c.puntosBase + puntosNuevos(c.id));
 const ultimaCompra = id => pedidosDe(id).map(p => p.fecha || ultimoPago(p)).sort().pop() || '';
 const deudaDe = id => pedidosDe(id).reduce((a, p) => a + resta(p), 0);
 
+// Pasa todo lo de un cliente repetido (a) al que queda (b) y borra el repetido.
+// Devuelve los cambios sin guardarlos, para poder deshacerlos juntos.
+function unirClientes(a, b) {
+  const juntar = (x, y) => [...new Set([x, y].filter(Boolean))].join(' · ');
+  return [
+    ...pedidosDe(a.id).map(p => ['pedidos', { ...p, clienteId: b.id }]),
+    ['clientes', {
+      ...b,
+      contacto: b.contacto || a.contacto,
+      notas: juntar(b.notas, a.notas),
+      tarjeta: b.tarjeta || a.tarjeta,
+      uso10: b.uso10 || a.uso10,
+      usoRemera: b.usoRemera || a.usoRemera,
+      // Las compras de los pedidos viajan con cada pedido: acá sumamos solo las
+      // que estaban anotadas a mano o venían de Notion, para no contar doble.
+      puntosBase: puntosDe(b) + puntosDe(a) - puntosNuevos(b.id) - puntosNuevos(a.id),
+    }],
+    ['clientes', { ...a, borrado: true }],
+  ];
+}
+
 function premiosDe(c) {
   if (!c.tarjeta) return [];
   const pts = puntosDe(c);
@@ -267,6 +288,9 @@ function buscarClientes(q) {
     return { c, puntaje };
   }).filter(x => x.puntaje).sort((a, b) => b.puntaje - a.puntaje).map(x => x.c);
 }
+// "Lucas mathe" no está en Clientes, pero varios pedidos de Lucas Matte dicen
+// así: seguramente es la misma persona. Sirve para avisar antes de repetirla.
+const clientePorApodo = nombre => cliente(pedidos().find(p => cliente(p.clienteId) && simple(p.nombre) === simple(nombre))?.clienteId);
 const clienteExacto = nombre => clientes().find(c => simple(c.nombre) === simple(nombre)) || null;
 
 // Arma el link de WhatsApp si el contacto tiene un número (no un @ de Instagram)

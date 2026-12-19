@@ -144,6 +144,7 @@ function refrescarPedido() {
   const c = clienteExacto(nombre);
   const info = $('#info-cliente');
   if (!nombre) info.textContent = '';
+  else if (!c && clientePorApodo(nombre)) info.innerHTML = `<strong>¿No es ${esc(clientePorApodo(nombre).nombre)}?</strong> Tiene pedidos anotados como “${esc(nombre)}”.`;
   else if (!c) info.textContent = esClienteNuevo() ? 'Se va a registrar en Clientes al guardar.' : 'No está registrado. Elegí uno de la lista o tocá “Cliente nuevo”.';
   else if (esClienteNuevo()) info.innerHTML = `<strong>${esc(c.nombre)} ya está registrado.</strong> Tocá “Ya registrado” para usarlo.`;
   else {
@@ -315,6 +316,32 @@ function guardarCliente() {
   aviso(esNuevo ? `${nombre} ya está en Clientes` : 'Cambios guardados');
 }
 
+// Explica qué va a pasar, antes de que pase
+function refrescarBorrar() {
+  const c = abierto.registro;
+  const pasar = f('destino').value === 'pasar';
+  const b = cliente(f('otro').value);
+  $('#zona-pasar').hidden = !pasar;
+  $('#info-borrar').textContent = !pasar
+    ? 'Los pedidos y lo que debe siguen anotados con su nombre, pero sin ficha. Las compras de la tarjeta se pierden.'
+    : b ? `${b.nombre} queda con ${plural(pedidosDe(b.id).length + pedidosDe(c.id).length, 'pedido', 'pedidos')} y ${plural(puntosDe(b) + puntosDe(c), 'compra', 'compras')}.`
+    : 'Elegí la ficha que querés conservar.';
+}
+function borrarCliente() {
+  const c = datos.clientes[abierto.registro.id];
+  const pasar = f('destino').value === 'pasar';
+  const b = cliente(f('otro').value);
+  if (pasar && !b) { error('Elegí a quién pasarle los pedidos.'); return f('otro').focus(); }
+  // Sin ficha, el nombre tiene que quedar escrito en el pedido o no sabrías de quién es
+  const cambios = pasar ? unirClientes(c, b)
+    : [...pedidosDe(c.id).map(p => ['pedidos', { ...p, clienteId: '', nombre: p.nombre || c.nombre }]), ['clientes', { ...c, borrado: true }]];
+  const antes = cambios.map(([tipo, r]) => [tipo, datos[tipo][r.id]]);
+  if (!guardar(cambios)) return;
+  cerrarModal(true);
+  dibujar();
+  aviso(pasar ? `${c.nombre} se unió con ${b.nombre}` : `${c.nombre} se borró`, () => guardar(antes));
+}
+
 // ---------- Acciones: un botón con data-accion="x" ejecuta ACCIONES.x ----------
 const ACCIONES = {
   ir: b => ir(b.dataset.vista, b.dataset.filtro),
@@ -405,7 +432,13 @@ const ACCIONES = {
     aviso(`Pedido #${antes.num} borrado`, () => guardar([['pedidos', antes]]));
   },
   'borrar-cliente': () => {
+    if (tocado && !confirm('Hay cambios sin guardar. ¿Seguir igual?')) return;
     const antes = datos.clientes[abierto.registro.id];
+    // Con pedidos o compras, primero preguntamos qué hacer con eso
+    if (pedidosDe(antes.id).length || puntosDe(antes)) {
+      abrirModal(formBorrarCliente(antes), { tipo: 'borrar', registro: antes });
+      return refrescarBorrar();
+    }
     guardar([['clientes', { ...antes, borrado: true }]]);
     cerrarModal(true);
     dibujar();
@@ -484,6 +517,7 @@ modal.addEventListener('input', e => {
     t.value = n ? n.toLocaleString('es-AR') : '';
   }
   if (abierto.tipo === 'pago') refrescarPago();
+  if (abierto.tipo === 'borrar') refrescarBorrar();
   if (abierto.tipo !== 'pedido') return;
   if (t.name === 'tipoCliente') { cambiarTipoCliente(); f('cliente').focus(); }
   if (t.name === 'suma') abierto.sumaAMano = true;
@@ -516,7 +550,7 @@ document.addEventListener('keydown', e => {
 
 modal.addEventListener('submit', e => {
   e.preventDefault(); // que el navegador no recargue la página
-  ({ pedido: guardarPedido, pago: guardarPago, cliente: guardarCliente })[abierto.tipo]();
+  ({ pedido: guardarPedido, pago: guardarPago, cliente: guardarCliente, borrar: borrarCliente })[abierto.tipo]();
 });
 
 // Atajo: la tecla N abre un pedido nuevo (si no estás escribiendo)

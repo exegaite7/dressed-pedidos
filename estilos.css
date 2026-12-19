@@ -287,6 +287,9 @@ legend { margin-bottom: var(--e1); }
 .pagos li > :last-child { text-align: right; }
 .borrar { justify-self: start; min-height: 2.75rem; }
 .pago-de { font-size: var(--t-medio); }
+.campo select { width: 100%; min-height: 2.75rem; padding: 0 var(--e3); background: var(--hoja-2); border: 1px solid var(--borde); border-radius: var(--radio); }
+.campo select:hover { border-color: var(--gris); }
+.campo select :is(option, optgroup) { background: var(--hoja-2); color: var(--texto); }
 
 #aviso { position: fixed; z-index: 5; left: 50%; bottom: var(--e6); translate: -50% 0; display: flex; align-items: center; gap: var(--e4); width: max-content; max-width: calc(100vw - 2rem); background: var(--hoja-2); border: 1px solid var(--borde); padding: var(--e3) var(--e4); border-radius: var(--radio); }
 #aviso button { background: none; border: 0; color: var(--dorado); font-weight: 700; min-height: 1.75rem; }
