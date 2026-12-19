@@ -138,6 +138,8 @@ function cambiarTipoCliente() {
   refrescarPedido();
 }
 
+const promosElegidas = () => [...modal.querySelectorAll('[name=promo]:checked')].map(x => x.value);
+
 // Textos que cambian mientras completás el formulario
 function refrescarPedido() {
   const nombre = f('cliente').value.trim();
@@ -162,7 +164,7 @@ function refrescarPedido() {
   let puntos = 'ya contado desde Notion';
   if (f('suma')) {
     // Sugerimos cuánto sumar, salvo que ya lo hayas elegido vos
-    if (!abierto.sumaAMano) f('suma').value = sugerirSuma(aNumero(f('prendas').value), datos.promos[f('promo').value]);
+    if (!abierto.sumaAMano) f('suma').value = sugerirSuma(aNumero(f('prendas').value), promosElegidas().map(id => datos.promos[id]).filter(Boolean));
     $('#zona-suma').hidden = !f('tarjeta').checked;
     puntos = f('tarjeta').checked ? `suma ${plural(aNumero(f('suma').value), 'compra', 'compras')}` : 'sin tarjeta, no suma';
   }
@@ -268,7 +270,7 @@ function guardarPedido() {
     producto: f('producto').value.trim(),
     talle: f('talle').value.trim(),
     prendas: aNumero(f('prendas').value),
-    promoId: f('promo').value,
+    promoIds: promosElegidas(),
     suma: f('suma') ? aNumero(f('suma').value) : base.suma,
     tarjeta: f('tarjeta').checked,
     metodo: f('metodo').value,
@@ -430,11 +432,11 @@ const ACCIONES = {
     guardar([['promos', x]]);
     if (!modal.open) { dibujar(); aviso(`Promoción ${nombre} agregada`); return; }
     // Dentro de un pedido: la dejamos elegida, sin borrar lo que ya escribiste
-    $('#zona-promo').innerHTML = zonaPromo(x.id);
+    $('#zona-promo').innerHTML = zonaPromo([...promosElegidas(), x.id]);
     abierto.sumaAMano = false;
     error('');
     refrescarPedido();
-    modal.querySelector('[name=promo]:checked').focus();
+    [...modal.querySelectorAll('[name=promo]')].find(i => i.value === x.id).focus();
   },
   'quitar-promo': b => {
     const antes = datos.promos[b.dataset.id];
@@ -510,9 +512,11 @@ async function importar(input) {
   try {
     const d = JSON.parse(await archivo.text());
     if (d?.app !== 'dressed-pedidos') throw new Error('formato');
+    // Decimos QUÉ trae el archivo: así te das cuenta si elegiste otro
+    const trae = TIPOS.filter(t => Object.keys(d[t] || {}).length).map(t => `${Object.keys(d[t]).length} ${t}`).join(', ');
     const n = fusionar(d);
     dibujar();
-    aviso(n ? `Listo: ${plural(n, 'registro importado', 'registros importados')}` : 'Ya tenías todo lo de ese archivo');
+    aviso(!trae ? 'Ese archivo está vacío' : n ? `Listo: se importaron ${n} (el archivo trae ${trae})` : `Ya tenías todo lo de ese archivo (${trae})`);
   } catch (e) {
     console.error(e);
     aviso('Ese archivo no es una copia de Dressed. Elegí el .json correcto.');

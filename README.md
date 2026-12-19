@@ -16,7 +16,7 @@ Funciona sin internet y se sincroniza entre la PC y el celular.
 - **Ajustes**: promociones, importar, copia de seguridad y cuenta.
 
 Cada prenda suma 1 compra. Con promoción suma lo que diga esa promoción (2x1: cada 2 prendas, 1 compra),
-y en cada pedido podés cambiar el número. Con 4 compras hay 10% de descuento y con 8, una remera gratis.
+y en cada pedido podés marcar varias promociones y cambiar el número. Con 4 compras hay 10% de descuento y con 8, una remera gratis.
 
 ## Publicarla y conectar PC + celular (una sola vez)
 

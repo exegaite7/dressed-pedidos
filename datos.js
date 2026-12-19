@@ -50,7 +50,8 @@ const simple = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,
 
 // "2 buzos + 1 jean" → 3.  "Buzo + remera" → 2.  "4 jeans 2x1" → 4
 function contarPrendas(descripcion) {
-  const limpio = simple(descripcion).replace(/\(.*?\)/g, ' ').replace(/\d+\s*x\s*\d+/g, ' ');
+  // Cada renglón es una cosa aparte, igual que si pusieras "+"
+  const limpio = simple(String(descripcion || '').replace(/\n+/g, ' + ')).replace(/\(.*?\)/g, ' ').replace(/\d+\s*x\s*\d+/g, ' ');
   let total = 0;
   limpio.split(/\+|,|\sy\s/).forEach(parte => {
     const numeros = parte.match(/\d+/g);
@@ -73,10 +74,11 @@ function limpiarPedido(p) {
     num: Math.max(0, entero(p.num)),
     clienteId: texto(p.clienteId, 80),
     nombre: texto(p.nombre),               // cómo lo habías escrito en Notion
-    producto: texto(p.producto),
-    talle: texto(p.talle),
+    producto: texto(p.producto, 1000),     // puede tener varios renglones
+    talle: texto(p.talle, 1000),
     prendas: Math.max(0, entero(p.prendas)),
-    promoId: texto(p.promoId, 80) || (entero(p.promos) ? 'promo-2x1' : ''), // '' = sin promoción
+    // Lista vacía = sin promoción. Antes se guardaba una sola (promoId): la pasamos a lista.
+    promoIds: [...new Set((Array.isArray(p.promoIds) ? p.promoIds : [p.promoId || (entero(p.promos) ? 'promo-2x1' : '')]).map(x => texto(x, 80)).filter(Boolean))].slice(0, 20),
     // Cuántas compras le suma a la tarjeta. La primera versión guardaba
     // "promos" en vez de "suma": si falta, la calculamos desde ahí.
     suma: p.suma == null ? Math.max(0, entero(p.prendas) - entero(p.promos)) : Math.max(0, entero(p.suma)),
@@ -233,10 +235,21 @@ const promos = () => Object.values(datos.promos).filter(x => !x.borrado).sort((a
 
 // Cuántas compras conviene sumar. Con 2x1: 2 prendas = 1 compra, y 3 prendas = 2
 // (el par cuenta 1 y la que sobra cuenta 1). Es una sugerencia: en el pedido se puede cambiar.
-function sugerirSuma(prendas, promo) {
-  if (!promo) return prendas;
-  return Math.floor(prendas / promo.cada) * promo.suma + (prendas % promo.cada);
+// Con varias promos usamos cada una una vez y repetimos mientras alcancen las prendas.
+// Ej.: 2x1 de buzos y 2x1 de jeans con 4 prendas = 2 compras.
+function sugerirSuma(prendas, usadas) {
+  if (!usadas.length) return prendas;
+  const juntas = usadas.reduce((a, x) => a + x.cada, 0);
+  let suma = Math.floor(prendas / juntas) * usadas.reduce((a, x) => a + x.suma, 0);
+  let quedan = prendas % juntas;
+  for (const x of [...usadas].sort((a, b) => b.cada - a.cada)) {
+    suma += Math.floor(quedan / x.cada) * x.suma;
+    quedan %= x.cada;
+  }
+  return suma + quedan; // las que quedaron sueltas cuentan 1 cada una
 }
+// El detalle del pedido en un solo renglón, para mensajes y lugares angostos
+const enLinea = t => t.split(/\s*\n\s*/).filter(Boolean).join(' + ');
 const puntosDelPedido = p => (p.tarjeta && !p.puntosEnBase ? p.suma : 0);
 
 const pedidosDe = id => pedidos().filter(p => p.clienteId === id);

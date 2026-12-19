@@ -215,6 +215,7 @@ h1 ~ .cuadros { margin-top: var(--e6); }
 .links > * { pointer-events: auto; }
 .fila .links { justify-content: flex-end; }
 .boton.chico { padding: 0 var(--e3); font-size: var(--t-chico); text-decoration: none; }
+.renglones { white-space: pre-line; } /* respeta los renglones que escribiste */
 .recorte { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 textarea { width: 100%; min-height: 6rem; padding: var(--e3); font: inherit; color: inherit; line-height: 1.45; background: var(--hoja-2); border: 1px solid var(--borde); border-radius: var(--radio); resize: vertical; }
 .fila-mes { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); min-height: 3rem; }

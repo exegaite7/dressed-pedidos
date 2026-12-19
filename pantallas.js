@@ -50,7 +50,7 @@ function vistaDeudas(ui) {
 }
 
 function deudorHTML(g) {
-  const detalle = g.pedidos.map(p => p.producto).filter(Boolean).join(' y ');
+  const detalle = g.pedidos.map(p => enLinea(p.producto)).filter(Boolean).join(' y ');
   const contacto = g.cliente?.contacto || g.pedidos.find(p => p.contacto)?.contacto;
   const wa = linkWhatsApp(contacto, `Hola ${g.nombre}! Te escribo de Dressed. Te quedó un saldo de ${plata(g.deuda)}${detalle ? ` por ${detalle}` : ''}. Gracias!`);
   return `<article class="deudor">
@@ -64,7 +64,7 @@ function deudorHTML(g) {
       const ultimo = ultimoPago(p);
       return `<li>
         <div>
-          <button class="enlace" data-accion="editar" data-id="${esc(p.id)}">#${p.num} ${esc(p.producto || 'Sin detalle')}</button>
+          <button class="enlace renglones" data-accion="editar" data-id="${esc(p.id)}">#${p.num} ${esc(p.producto || 'Sin detalle')}</button>
           <p class="sublinea">${pago ? `Pagó ${plata(pago)} de ${plata(p.total)}${ultimo ? `, último pago ${fechaCorta(ultimo)}` : ''}` : `No pagó nada de ${plata(p.total)}`}</p>
           ${p.recordatorio ? `<p class="nota">${esc(p.recordatorio)}</p>` : ''}
         </div>
@@ -120,7 +120,7 @@ function filaPedido(p) {
     <span class="num">#${p.num}</span>
     <div class="celda-cliente">${avatar(nombreDe(p))}<div><button class="enlace cubre" data-accion="editar" data-id="${esc(p.id)}" data-foco="ped-${esc(p.id)}">${esc(nombreDe(p))}</button>
       ${otro ? `<p class="sublinea">Tarjeta de ${esc(c.nombre)}</p>` : ''}</div></div>
-    <div class="celda-producto"><span>${esc(p.producto || 'Sin detalle')}</span>${p.talle ? `<p class="sublinea">${esc(p.talle)}</p>` : ''}
+    <div class="celda-producto"><span class="renglones">${esc(p.producto || 'Sin detalle')}</span>${p.talle ? `<p class="sublinea renglones">${esc(p.talle)}</p>` : ''}
       ${p.recordatorio ? `<p class="nota">${esc(p.recordatorio)}</p>` : ''}</div>
     <select class="estado" data-cambio="estado" data-id="${esc(p.id)}" data-foco="est-${esc(p.id)}" data-estado="${p.estado}" aria-label="Estado del pedido ${p.num}">
       ${ESTADOS.map(e => `<option ${e === p.estado ? 'selected' : ''}>${e}</option>`).join('')}</select>
@@ -220,7 +220,8 @@ function vistaProveedores(ui) {
       <button class="boton" data-accion="nuevo-proveedor">Agregar proveedor</button></div>`,
     buscar: 'Buscar proveedor, producto o lugar',
     filtros: [['todos', 'Todos', todos.length], ...usados.map(t => [t, t, todos.filter(v => v.productos.includes(t)).length])],
-    lista: !todos.length ? vacioHTML('Todavía no hay proveedores', 'Agregá uno acá, o importá los de Notion desde Ajustes.')
+    lista: !todos.length ? vacioHTML('Todavía no hay proveedores', 'Agregá uno acá, o traé los de Notion con el archivo importar-proveedores.json.',
+        '<label class="boton archivo">Importar archivo<input type="file" accept=".json,application/json" data-cambio="importar"></label>')
       : !lista.length ? vacioHTML('Sin resultados', 'Ningún proveedor coincide.')
       : `<div class="tabla">${lista.map(filaProveedor).join('')}</div>`,
   };
@@ -438,6 +439,9 @@ const opciones = (titulo, nombre, lista, elegido, extra = '') => `<fieldset clas
 
 const campo = (nombre, etiqueta, valor = '', extra = '') => `<div class="campo"><label for="f-${nombre}">${etiqueta}</label><input id="f-${nombre}" name="${nombre}" value="${esc(valor)}" autocomplete="off" ${extra}></div>`;
 
+// Un cuadro con renglones: Enter baja al siguiente en vez de guardar el formulario
+const campoLargo = (nombre, etiqueta, valor, ejemplo) => `<div class="campo"><label for="f-${nombre}">${etiqueta}</label><textarea id="f-${nombre}" name="${nombre}" rows="3" maxlength="1000" placeholder="${ejemplo}">${esc(valor)}</textarea></div>`;
+
 const campoPlata = (nombre, etiqueta, valor) => campo(nombre, etiqueta, valor ? valor.toLocaleString('es-AR') : '', 'inputmode="numeric" data-plata placeholder="0"');
 
 const tilde = (nombre, etiqueta, marcado) => `<label class="tilde"><input type="checkbox" name="${nombre}" ${marcado ? 'checked' : ''}> ${etiqueta}</label>`;
@@ -457,12 +461,11 @@ const promoNueva = (oculta = false) => `<div class="promo-nueva" ${oculta ? 'hid
   <button type="button" class="boton" data-accion="agregar-promo">Agregar promoción</button></div>`;
 
 // Si el pedido usó una promo que después quitaste, igual la mostramos en ese pedido
-function zonaPromo(elegida) {
-  const lista = promos();
-  const vieja = datos.promos[elegida];
-  if (vieja?.borrado) lista.push(vieja);
-  return opciones('¿Compró con promoción?', 'promo', [['', 'Sin promoción'], ...lista.map(x => [x.id, x.nombre])], elegida,
-    '<button type="button" class="enlace" data-accion="abrir-promo" aria-expanded="false">+ Nueva promoción</button>') + promoNueva(true);
+function zonaPromo(elegidas) {
+  const lista = [...promos(), ...elegidas.map(id => datos.promos[id]).filter(x => x?.borrado)];
+  return `<fieldset class="campo"><legend>Promociones que usó (podés marcar varias)</legend><div class="opciones">${lista.map(x =>
+    `<label><input type="checkbox" name="promo" value="${esc(x.id)}" ${elegidas.includes(x.id) ? 'checked' : ''}><span>${esc(x.nombre)}</span></label>`).join('')}
+    <button type="button" class="enlace" data-accion="abrir-promo" aria-expanded="false">+ Nueva promoción</button></div></fieldset>${promoNueva(true)}`;
 }
 
 // ---------- Ventana: pedido ----------
@@ -478,8 +481,8 @@ function formPedido(p, esNuevo) {
           <ul id="sugerencias" role="listbox" aria-label="Clientes registrados" hidden></ul></div>
         <p class="ayuda" id="info-cliente" aria-live="polite"></p>
       </div>
-      <div class="dos">${campo('producto', 'Qué compró', p.producto, 'placeholder="2 buzos + 1 jean"')}${campo('talle', 'Talle', p.talle, 'placeholder="Buzo L, jean 42"')}</div>
-      <div id="zona-promo">${zonaPromo(p.promoId)}</div>
+      <div class="dos">${campoLargo('producto', 'Qué compró', p.producto, '2 buzos&#10;1 jean')}${campoLargo('talle', 'Talle', p.talle, 'Buzo L&#10;Jean 42')}</div>
+      <div id="zona-promo">${zonaPromo(p.promoIds)}</div>
       ${tilde('tarjeta', 'Tiene tarjeta de fidelidad', p.tarjeta)}
       <div class="dos">${contador('prendas', 'Prendas', p.prendas)}${p.puntosEnBase
         ? '<div class="campo"><span class="etiqueta">Compras que suma</span><p class="ayuda">Este pedido vino de Notion y ya está contado. Para corregirlo, cambiá el número en la ficha del cliente.</p></div>'
@@ -506,7 +509,7 @@ function formPago(p) {
   return `<form id="form-pago" novalidate>${cabezaModal('Registrar pago')}
     <div class="modal-cuerpo">
       <p class="pago-de"><strong>${esc(nombreDe(p))}</strong> debe <strong class="rojo">${plata(resta(p))}</strong></p>
-      <p class="sublinea">#${p.num} ${esc(p.producto)}</p>
+      <p class="sublinea">#${p.num} ${esc(enLinea(p.producto))}</p>
       <div class="dos">${campoPlata('monto', 'Cuánto pagó', resta(p))}${campo('fecha', 'Fecha', hoy(), 'type="date"')}</div>
       ${opciones('Método de pago', 'metodo', METODOS, METODOS.includes(p.metodo) ? p.metodo : METODOS[0])}
     </div>
@@ -569,7 +572,7 @@ function formCliente(c, esNuevo = false) {
       ${tilde('tarjeta', 'Tiene tarjeta de fidelidad', c.tarjeta)}
       ${contador('puntos', esNuevo ? 'Compras que ya tiene' : 'Compras acumuladas (para corregir a mano)', pts)}
       ${esNuevo ? '' : `<div class="campo"><span class="etiqueta">Pedidos</span>${lista.length ? `<ul class="pagos">${lista.map(p => `<li>
-        <button type="button" class="enlace" data-accion="editar" data-id="${esc(p.id)}">#${p.num} ${esc(p.producto)}</button><span class="sublinea">${plata(p.total)}</span>
+        <button type="button" class="enlace" data-accion="editar" data-id="${esc(p.id)}">#${p.num} ${esc(enLinea(p.producto))}</button><span class="sublinea">${plata(p.total)}</span>
         <span class="${resta(p) ? 'rojo' : 'sublinea'}">${resta(p) ? 'Debe ' + plata(resta(p)) : 'Pagado'}</span></li>`).join('')}</ul>` : '<p class="sublinea">Sin pedidos todavía</p>'}</div>`}
       ${esNuevo ? '' : '<button type="button" class="enlace rojo borrar" data-accion="borrar-cliente">Borrar cliente</button>'}
     </div>
