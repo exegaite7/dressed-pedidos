@@ -684,4 +684,15 @@ if (periodoGuardado && Object.hasOwn(PERIODOS, periodoGuardado)) ui.periodo = pe
 ir(location.hash.slice(1));
 
 // Service worker: guarda la página en el dispositivo para abrirla sin internet
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn('Sin modo offline', e));
+// y, cuando hay una versión nueva, la carga sola (sin Ctrl + F5).
+if ('serviceWorker' in navigator) {
+  const habia = !!navigator.serviceWorker.controller; // la primera visita no cuenta como actualización
+  let lista = false;
+  // Nunca con una ventana abierta: perderías lo que estás escribiendo
+  const actualizar = () => { if (lista && !modal.open) location.reload(); };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (habia) { lista = true; actualizar(); } });
+  modal.addEventListener('close', () => setTimeout(actualizar, 5000)); // deja ver el aviso de "guardado"
+  navigator.serviceWorker.register('sw.js').then(r => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); });
+  }).catch(e => console.warn('Sin modo offline', e));
+}

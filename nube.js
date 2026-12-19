@@ -12,8 +12,9 @@
 // En gym-tracker va todo en UN documento. Acá usamos uno por pedido porque
 // vas a acumular cientos, y cada documento tiene un límite de 1 MB.
 // =========================================================
-import { firebaseConfig, DUENO } from './firebase-config.js';
+import * as config from './firebase-config.js';
 
+const { firebaseConfig } = config;
 const app = window.app;
 const CDN = 'https://www.gstatic.com/firebasejs/10.12.2';
 
@@ -54,8 +55,8 @@ async function iniciar() {
     const cambios = [];
     for (const [llave, t] of quiero) if (tarjetas.get(llave) !== firma(t) && mandadas.get(llave) !== firma(t)) cambios.push([llave, t]);
     for (const llave of tarjetas.keys()) if (!quiero.has(llave) && mandadas.get(llave) !== 'borrada') cambios.push([llave, null]);
-    for (let i = 0; i < cambios.length; i += 400) {
-      const parte = cambios.slice(i, i + 400);
+    for (let i = 0; i < cambios.length; i += 50) {
+      const parte = cambios.slice(i, i + 50);
       const tanda = F.writeBatch(base);
       for (const [llave, t] of parte) {
         const donde = F.doc(base, 'tarjetas', llave);
@@ -170,7 +171,7 @@ async function iniciar() {
     dejarDeEscuchar();
     uid = '';
     if (!persona) { app.setNube({ estado: 'fuera' }); return; }
-    if (persona.uid !== DUENO) { // otra cuenta de Google: afuera, sin guardar nada
+    if (config.DUENO && persona.uid !== config.DUENO) { // otra cuenta de Google: afuera, sin guardar nada
       A.signOut(auth);
       app.aviso('Esa cuenta no tiene acceso a este tablero.');
       return;

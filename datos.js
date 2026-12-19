@@ -335,17 +335,15 @@ const linkTarjetas = () => new URL('tarjeta.html', location.href).href;
 // TODO lo que se hace público. Ni teléfono, ni pedidos, ni deudas, ni notas.
 const tarjetaPublica = c => ({ puntos: puntosDe(c), uso10: c.uso10, usoRemera: c.usoRemera, meta10: META_DIEZ, metaRemera: META_REMERA });
 
-// Todas las llaves con las que alguien podría buscar a este cliente:
-// "Santi Pérez" → santi, santiago y santino; más los "Otros nombres" de su ficha.
+// Otras llaves para buscar a este cliente: sin el segundo nombre, usando ese
+// como primero, o con los "Otros nombres" de su ficha. De los apodos comunes
+// (Santi = Santiago) se ocupa la página del cliente, con apodos.js.
 function llavesPosibles(c) {
   const [nombre, ...resto] = palabrasDe(c.nombre);
   const apellido = resto[resto.length - 1];
-  const personas = [];
-  const sumar = (n, cola) => nombresParecidos(n).forEach(x => personas.push(`${x} ${cola}`));
-  sumar(nombre, resto.join(' '));
-  if (resto.length > 1) { sumar(nombre, apellido); sumar(resto[0], apellido); } // sin el segundo nombre, o usando ese
+  const personas = resto.length > 1 ? [`${nombre} ${apellido}`, `${resto[0]} ${apellido}`] : [];
   for (const otro of c.otrosNombres.split(',').map(palabrasDe)) {
-    if (otro.length === 1) sumar(otro[0], apellido); // solo el nombre: le ponemos su apellido
+    if (otro.length === 1) personas.push(`${otro[0]} ${apellido}`); // solo el nombre: le ponemos su apellido
     else if (otro.length) personas.push(otro.join(' '));
   }
   return [...new Set(personas.map(claveTarjeta).filter(Boolean))];
@@ -372,7 +370,7 @@ function tarjetasPublicas() {
     for (const k of llavesPosibles(c)) {
       if (primero.has(k) || dudosas.has(k)) continue; // es el nombre exacto de alguien: ese manda
       const otro = llaves.get(k);
-      // "Fran Díaz" y "Franco Díaz": "Francisco Díaz" podría ser cualquiera de los dos
+      // Si le sirve a dos clientes, no es de ninguno: no mostramos la de otro
       if (otro && otro !== c) { llaves.delete(k); dudosas.add(k); } else llaves.set(k, c);
     }
   }

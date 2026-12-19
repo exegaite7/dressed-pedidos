@@ -3,8 +3,8 @@
 //
 // A la izquierda el apodo, a la derecha los nombres que puede ser. Para
 // agregar uno, sumá un renglón (sin acentos y en minúscula).
-// Solo lo usa el tablero: publica la tarjeta con cada nombre posible, y
-// la página del cliente busca lo que la persona escribió.
+// La usa la página del cliente: si no encuentra lo que escribió, prueba con
+// los nombres parecidos.
 // =========================================================
 'use strict';
 

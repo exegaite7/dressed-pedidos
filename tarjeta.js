@@ -80,15 +80,28 @@ function mostrar(tarjeta) {
   if (!tarjeta) actual = '';
 }
 
-// Si escribió también el segundo nombre, probamos sin él: "Juan Cruz Pérez"
-// puede estar anotado como "Juan Pérez".
+// Primero lo que escribió, tal cual. Si no está, probamos parecidos:
+//   "Juan Cruz Pérez" → "Juan Pérez"      "Santiago Pérez" → "Santi Pérez"
 async function pedir(nombre) {
   const p = palabrasDe(nombre);
-  const intentos = [nombre];
-  if (p.length > 2) intentos.push(`${p[0]} ${p[p.length - 1]}`);
-  if (p.length > 3) intentos.push(`${p[0]} ${p[p.length - 2]}`); // dos apellidos
-  for (const x of intentos) { const t = await pedirUna(x); if (t) return t; }
-  return null;
+  const formas = [p];
+  if (p.length > 2) formas.push([p[0], p[p.length - 1]]);
+  if (p.length > 3) formas.push([p[0], p[p.length - 2]]); // dos apellidos
+  for (const forma of formas) {
+    const exacta = await pedirUna(forma.join(' '));
+    if (exacta) return exacta;
+  }
+  // Puede haber puesto primero el apellido, así que miramos todas las palabras
+  const parecidas = new Map();
+  for (const forma of formas) forma.forEach((palabra, i) => {
+    for (const otro of nombresParecidos(palabra)) {
+      const x = forma.map((y, j) => (j === i ? otro : y)).join(' ');
+      parecidas.set(claveTarjeta(x), x);
+    }
+  });
+  const halladas = (await Promise.all([...parecidas.values()].slice(0, 40).map(pedirUna))).filter(Boolean);
+  // Si aparecen dos distintas no sabemos cuál es: mejor ninguna que la de otro
+  return new Set(halladas.map(t => JSON.stringify(t))).size === 1 ? halladas[0] : null;
 }
 
 // Devuelve los datos de la tarjeta, o null si no existe
