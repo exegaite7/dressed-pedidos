@@ -295,7 +295,9 @@ legend { margin-bottom: var(--e1); }
 .promo-nueva > :first-child, .promo-nueva .boton { grid-column: 1 / -1; }
 .ajustes .promo-nueva, .ajustes .pagos { width: 100%; margin-top: 0; }
 .pagos li { display: grid; grid-template-columns: minmax(0, 1fr) auto 7rem; gap: var(--e4); align-items: center; min-height: 2.75rem; border-top: 1px solid var(--linea); }
-.pagos.promos li { grid-template-columns: minmax(0, 1fr) auto auto; }
+.pagos.promos li { grid-template-columns: minmax(0, 1fr) auto; padding: var(--e2) 0; }
+.promo-botones { display: flex; gap: var(--e4); }
+.promo-botones .enlace { min-height: 2.75rem; }
 .pagos li > :last-child { text-align: right; }
 .borrar { justify-self: start; min-height: 2.75rem; }
 .pago-de { font-size: var(--t-medio); }

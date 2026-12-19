@@ -318,6 +318,20 @@ function guardarCliente() {
   aviso(esNuevo ? `${nombre} ya está en Clientes` : 'Cambios guardados');
 }
 
+function guardarPromo() {
+  const x = abierto.registro;
+  const nombre = f('nombre').value.trim().replace(/\s+/g, ' ');
+  if (!nombre) { error('Falta el nombre.'); return f('nombre').focus(); }
+  if (promos().some(o => o.id !== x.id && simple(o.nombre) === simple(nombre))) { error('Ya hay otra promoción con ese nombre.'); return f('nombre').focus(); }
+  if (!aNumero(f('cada').value)) { error('Poné cada cuántas prendas suma.'); return f('cada').focus(); }
+  // Mismo id: los pedidos que la usaron siguen apuntando a ella. Las compras ya
+  // sumadas están guardadas en cada pedido, así que no cambian.
+  if (!guardar([['promos', { ...x, nombre, cada: aNumero(f('cada').value), suma: aNumero(f('suma').value) }]])) return;
+  cerrarModal(true);
+  dibujar();
+  aviso(`Promoción ${nombre} guardada`, () => guardar([['promos', x]]));
+}
+
 function guardarProveedor() {
   const { registro: v, esNuevo } = abierto;
   const leer = n => f(n).value.trim().replace(/\s+/g, ' ');
@@ -437,6 +451,10 @@ const ACCIONES = {
     error('');
     refrescarPedido();
     [...modal.querySelectorAll('[name=promo]')].find(i => i.value === x.id).focus();
+  },
+  'editar-promo': b => {
+    const x = datos.promos[b.dataset.id];
+    if (x) abrirModal(formPromo(x), { tipo: 'promo', registro: x });
   },
   'quitar-promo': b => {
     const antes = datos.promos[b.dataset.id];
@@ -594,7 +612,7 @@ document.addEventListener('keydown', e => {
 
 modal.addEventListener('submit', e => {
   e.preventDefault(); // que el navegador no recargue la página
-  ({ pedido: guardarPedido, pago: guardarPago, cliente: guardarCliente, borrar: borrarCliente, proveedor: guardarProveedor })[abierto.tipo]();
+  ({ pedido: guardarPedido, pago: guardarPago, cliente: guardarCliente, borrar: borrarCliente, proveedor: guardarProveedor, promo: guardarPromo })[abierto.tipo]();
 });
 
 // Atajo: la tecla N abre un pedido nuevo (si no estás escribiendo)

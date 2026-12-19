@@ -254,7 +254,7 @@ function vistaAjustes(ui) {
     filtros: null,
     lista: `<div class="ajustes">
       <section><h2>Promociones</h2><p>Son las que podés elegir al cargar un pedido.</p>
-        <ul class="pagos promos">${promos().map(x => `<li><span>${esc(x.nombre)}</span><span class="sublinea">${reglaPromo(x)}</span><button class="enlace rojo" data-accion="quitar-promo" data-id="${esc(x.id)}" aria-label="Quitar ${esc(x.nombre)}">Quitar</button></li>`).join('') || '<li class="sublinea">No hay promociones</li>'}</ul>
+        <ul class="pagos promos">${promos().map(x => `<li><div><p>${esc(x.nombre)}</p><p class="sublinea">${reglaPromo(x)}</p></div><div class="promo-botones"><button class="enlace" data-accion="editar-promo" data-id="${esc(x.id)}" data-foco="promo-${esc(x.id)}" aria-label="Editar ${esc(x.nombre)}">Editar</button><button class="enlace rojo" data-accion="quitar-promo" data-id="${esc(x.id)}" aria-label="Quitar ${esc(x.nombre)}">Quitar</button></div></li>`).join('') || '<li class="sublinea">No hay promociones</li>'}</ul>
         ${promoNueva()}</section>
       <section><h2>PC y celular</h2>${cuenta}${ui.nube.error ? `<p class="error">${esc(ui.nube.error)}</p>` : ''}</section>
       <section><h2>Importar</h2><p>Sirve para el archivo de Notion y para recuperar una copia. No duplica: si algo ya está, queda la versión más nueva.</p>
@@ -459,6 +459,17 @@ const promoNueva = (oculta = false) => `<div class="promo-nueva" ${oculta ? 'hid
   <div class="campo"><label for="promo-cada">Cada cuántas prendas</label><input id="promo-cada" data-promo="cada" inputmode="numeric" value="2" autocomplete="off"></div>
   <div class="campo"><label for="promo-suma">Cuántas compras suma</label><input id="promo-suma" data-promo="suma" inputmode="numeric" value="1" autocomplete="off"></div>
   <button type="button" class="boton" data-accion="agregar-promo">Agregar promoción</button></div>`;
+
+// ---------- Ventana: editar una promoción ----------
+function formPromo(x) {
+  return `<form id="form-promo" novalidate>${cabezaModal(`Editar ${esc(x.nombre)}`)}
+    <div class="modal-cuerpo">
+      ${campo('nombre', 'Nombre de la promoción', x.nombre, 'maxlength="60"')}
+      <div class="dos">${contador('cada', 'Cada cuántas prendas', x.cada)}${contador('suma', 'Cuántas compras suma', x.suma)}</div>
+      <p class="ayuda">El nombre cambia en todos los pedidos. Las compras que ya sumaron tus clientes no se modifican.</p>
+    </div>
+    ${pieModal('Guardar cambios')}</form>`;
+}
 
 // Si el pedido usó una promo que después quitaste, igual la mostramos en ese pedido
 function zonaPromo(elegidas) {
