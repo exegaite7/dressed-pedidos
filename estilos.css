@@ -268,6 +268,10 @@ textarea { width: 100%; min-height: 6rem; padding: var(--e3); font: inherit; col
 .cliente .tarjeta .logo { width: 7rem; }
 .cliente .tarjeta-pie span { text-transform: capitalize; overflow-wrap: anywhere; min-width: 0; }
 .cliente .tarjeta-pie strong { white-space: nowrap; }
+.cerrado > :not(#portada, #aviso) { display: none !important; }
+.cliente-portada { min-height: 100dvh; display: grid; align-content: center; justify-items: center; gap: var(--e4); padding: var(--e6) var(--e4); text-align: center; }
+.cliente-portada .boton { min-height: 3rem; text-decoration: none; }
+.cliente-portada .enlace { min-height: 2.75rem; color: var(--gris); font-weight: 500; }
 .premios { width: 100%; text-align: left; border: 1px solid var(--linea); border-radius: var(--radio-g); background: var(--hoja); padding: 0 var(--e5); }
 .premios li { display: flex; justify-content: space-between; align-items: center; gap: var(--e4); min-height: 3.25rem; border-top: 1px solid var(--linea); }
 .premios li:first-child { border-top: 0; }

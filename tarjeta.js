@@ -80,8 +80,19 @@ function mostrar(tarjeta) {
   if (!tarjeta) actual = '';
 }
 
-// Devuelve los datos de la tarjeta, o null si no existe
+// Si escribió también el segundo nombre, probamos sin él: "Juan Cruz Pérez"
+// puede estar anotado como "Juan Pérez".
 async function pedir(nombre) {
+  const p = palabrasDe(nombre);
+  const intentos = [nombre];
+  if (p.length > 2) intentos.push(`${p[0]} ${p[p.length - 1]}`);
+  if (p.length > 3) intentos.push(`${p[0]} ${p[p.length - 2]}`); // dos apellidos
+  for (const x of intentos) { const t = await pedirUna(x); if (t) return t; }
+  return null;
+}
+
+// Devuelve los datos de la tarjeta, o null si no existe
+async function pedirUna(nombre) {
   const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROYECTO}/databases/(default)/documents/tarjetas/${claveTarjeta(nombre)}`, { cache: 'no-store' });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`Firebase respondió ${r.status}`);
@@ -105,7 +116,7 @@ document.getElementById('form').addEventListener('submit', async e => {
   boton.textContent = 'Buscando…';
   try {
     const t = await pedir(nombre);
-    if (!t) { error('No encontramos una tarjeta con ese nombre. Probá como nos lo diste al comprar, o escribinos y lo revisamos.'); return campo.focus(); }
+    if (!t) { error('No encontramos una tarjeta con ese nombre. Revisá que el apellido esté bien escrito, probá con tu apodo, o escribinos y lo revisamos.'); return campo.focus(); }
     actual = nombre;
     dibujar(t);
     mostrar(true);

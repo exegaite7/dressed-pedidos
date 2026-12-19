@@ -4,6 +4,10 @@
 // protege tus datos son las reglas de firestore.rules.
 // Si apiKey dice PEGAR_ACA, la página funciona solo en este dispositivo.
 // =========================================================
+// El número de tu cuenta de Google en este proyecto: la única que puede entrar
+// al tablero. Tampoco es una contraseña: saberlo no sirve para entrar.
+export const DUENO = 'OpDS7DweO2b9SXWWDtO7D8xD7s33';
+
 export const firebaseConfig = {
   apiKey: 'AIzaSyBSWVA0vrNqH-Jsv-wiuzshoa7iHul0ppU',
   authDomain: 'dressed-pedidos.firebaseapp.com',

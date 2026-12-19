@@ -605,6 +605,7 @@ function formCliente(c, esNuevo = false) {
       ${tarjetasPublicas().problemas.has(c.id) ? `<p class="nota">${tarjetasPublicas().problemas.get(c.id)}</p>` : ''}` : ''}
       <div class="dos">${campo('nombre', 'Nombre y apellido', esNuevo ? '' : c.nombre)}${campo('contacto', 'WhatsApp o Instagram', c.contacto)}</div>
       ${campo('notas', 'Notas', c.notas)}
+      ${campo('otrosNombres', 'Otros nombres con los que puede buscar su tarjeta', c.otrosNombres, 'placeholder="Felipe, Pipi"')}
       ${tilde('tarjeta', 'Tiene tarjeta de fidelidad', c.tarjeta)}
       ${contador('puntos', esNuevo ? 'Compras que ya tiene' : 'Compras acumuladas (para corregir a mano)', pts)}
       ${esNuevo ? '' : `<div class="campo"><span class="etiqueta">Pedidos</span>${lista.length ? `<ul class="pagos">${lista.map(p => `<li>

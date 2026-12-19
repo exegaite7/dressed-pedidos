@@ -21,6 +21,7 @@ function dibujar() {
   // Al reemplazar el HTML se pierde dónde estaba el foco (importante si
   // usás el teclado), así que lo anotamos y lo devolvemos al final.
   const foco = document.activeElement?.dataset?.foco;
+  dibujarPortada(); // antes que nada: tapado no se puede medir el gráfico
   const v = VISTAS[ui.vista](ui);
   $('#cabecera').innerHTML = v.cabecera;
   serie = v.serie;
@@ -49,11 +50,23 @@ function dibujar() {
 let serie = null;
 function pintarGraficos() {
   const caja = $('[data-grafico]');
-  if (caja && serie) caja.innerHTML = grafico(serie, caja.clientWidth, caja.dataset.grafico);
+  if (caja?.clientWidth && serie) caja.innerHTML = grafico(serie, caja.clientWidth, caja.dataset.grafico);
 }
 addEventListener('resize', pintarGraficos);
 
+// El tablero está cerrado si en este dispositivo no entró nadie con la cuenta.
+// Si ya habías entrado, "dueno" queda anotado y abre aunque no haya internet.
+// (Esto es la puerta que se ve. La cerradura de verdad son las reglas de
+// Firebase: aunque alguien la saltee, no hay ningún dato detrás.)
+const cerrado = () => ui.nube.estado !== 'dentro' && !datos.dueno && !TIPOS.some(t => t !== 'promos' && Object.keys(datos[t]).length);
+function dibujarPortada() {
+  document.body.classList.toggle('cerrado', cerrado());
+  $('#portada').hidden = !cerrado();
+  $('#entrar').hidden = ui.nube.estado !== 'fuera';
+}
+
 function dibujarNube() {
+  dibujarPortada();
   const n = Object.keys(datos.pendientes).length;
   const e = ui.nube.estado;
   let t = 'Solo en este dispositivo';
@@ -117,6 +130,7 @@ const error = t => { $('#error').textContent = t; };
 const f = nombre => modal.querySelector('form').elements[nombre];
 
 function nuevoPedido() {
+  if (cerrado()) return;
   abrirModal(formPedido(limpiarPedido({ id: nuevoId(), num: proximoNumero(), tarjeta: true, metodo: METODOS[0], fecha: hoy() }), true),
     { tipo: 'pedido', esNuevo: true, prendasAMano: false, tarjetaAMano: false, sumaAMano: false });
   cambiarTipoCliente();
@@ -307,6 +321,7 @@ function guardarCliente() {
     ...c, nombre,
     contacto: f('contacto').value.trim(),
     notas: f('notas').value.trim(),
+    otrosNombres: f('otrosNombres').value.trim(),
     tarjeta: f('tarjeta').checked,
     uso10: f('uso10') ? f('uso10').checked : c.uso10,
     usoRemera: f('usoRemera') ? f('usoRemera').checked : c.usoRemera,

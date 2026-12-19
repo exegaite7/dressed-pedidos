@@ -11,7 +11,7 @@ Funciona sin internet y se sincroniza entre la PC y el celular.
 - **Clientes**: la agenda, con los pedidos y la deuda de cada uno.
 - **Tarjeta de fidelidad**: compras acumuladas, premios y cuáles ya se usaron.
 - **Proveedores**: a quién comprarle, filtrado por producto, con botones de WhatsApp, Instagram y web.
-- **QR para clientes**: en Tarjeta de fidelidad. Es uno solo para todos: escriben su nombre y apellido y ven sus compras y premios, nada más. Quien tiene una sola palabra de nombre no puede consultar hasta que le agregues el apellido (filtro "No puede consultar").
+- **QR para clientes**: en Tarjeta de fidelidad. Es uno solo para todos: escriben su nombre y apellido y ven sus compras y premios, nada más. Quien tiene una sola palabra de nombre no puede consultar hasta que le agregues el apellido (filtro "No puede consultar"). Reconoce apodos comunes (Santi = Santiago, lista en `apodos.js`); los demás se anotan en la ficha, en "Otros nombres".
 - **Reportes**: ventas mes a mes y mejores clientes.
 - **Borrar un cliente**: tocá su nombre y, al final de la ficha, "Borrar cliente". Si está repetido, podés pasarle sus pedidos y compras al otro.
 - **Ajustes**: promociones (agregar, editar y quitar), importar, copia de seguridad y cuenta.
@@ -49,6 +49,7 @@ tienen datos de tus clientes. `.gitignore` ya los bloquea si los ponés acá por
 | `pantallas.js` | Convierte los datos en lo que se ve |
 | `app.js` | Qué pasa al tocar cada botón |
 | `clave.js` | Convierte "Lucas Pérez" en la llave de su tarjeta |
+| `apodos.js` | Qué apodo corresponde a qué nombre |
 | `qr.js` | Dibuja el código QR |
 | `tarjeta.html`, `tarjeta.js` | La página que ve el cliente, separada del tablero |
 | `nube.js` | Cuenta de Google y sincronización |

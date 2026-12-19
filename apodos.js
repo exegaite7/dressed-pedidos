@@ -1,0 +1,197 @@
+// =========================================================
+// APODOS.JS — Para que "Santi Pérez" y "Santiago Pérez" sean la misma tarjeta
+//
+// A la izquierda el apodo, a la derecha los nombres que puede ser. Para
+// agregar uno, sumá un renglón (sin acentos y en minúscula).
+// Solo lo usa el tablero: publica la tarjeta con cada nombre posible, y
+// la página del cliente busca lo que la persona escribió.
+// =========================================================
+'use strict';
+
+const APODOS = Object.fromEntries(`
+adri: adrian adriana
+agos: agostina agustina agustin
+agus: agustin agustina
+ailu: ailen
+albert: alberto
+ale: alejandro alejandra alejo alexis
+alejo: alejandro
+andre: andrea andres
+andresito: andres
+andy: andres andrea
+anto: antonella antonio antonela
+ari: ariel ariana ariadna
+barbi: barbara
+bauti: bautista
+belu: belen
+benja: benjamin
+beto: alberto roberto
+bren: brenda
+brendi: brenda
+cami: camila camilo
+caro: carolina
+cata: catalina
+ceci: cecilia
+celes: celeste
+charly: carlos
+clau: claudia claudio
+coti: constanza
+cris: cristian cristina christian
+cristian: christian
+dami: damian
+dani: daniel daniela
+debi: debora
+diegui: diego
+edu: eduardo
+eli: elias eliana elizabeth elisa
+emi: emiliano emilia emilio emiliana
+emma: emmanuel emanuel
+emanuel: emmanuel
+eri: erica erika
+euge: eugenia eugenio
+eze: ezequiel
+fabi: fabian fabiana fabio
+facu: facundo
+fede: federico federica
+feli: felipe felicitas
+fer: fernando fernanda
+flor: florencia
+flopi: florencia
+fran: francisco franco francisca
+francis: francisco francisca
+gabi: gabriel gabriela
+gasti: gaston
+ger: german gerardo geronimo
+gero: geronimo jeronimo
+gian: gianluca gianfranco giancarlo
+gisel: gisela
+gise: gisela giselle
+gon: gonzalo
+gonza: gonzalo
+guada: guadalupe
+gus: gustavo
+guille: guillermo guillermina
+igna: ignacio
+nacho: ignacio
+ivi: ivana
+jere: jeremias
+jero: jeronimo geronimo
+jesi: jesica jessica
+jesica: jessica yesica
+joaco: joaquin
+joa: joaquin joaquina
+jona: jonathan jonatan jonas
+jonatan: jonathan
+jor: jorge
+jorgito: jorge
+josefi: josefina
+juli: julian julia julieta juliana julio
+juanchi: juan
+juani: juan-ignacio juan
+juanma: juan-manuel juan-martin juan
+juampi: juan-pablo juan-pedro juan
+juancito: juan
+juanjo: juan-jose juan
+juancru: juan-cruz juan
+kari: karina
+lau: laura lautaro
+lauta: lautaro
+lean: leandro
+leo: leonardo leonel leandro
+leito: leandro leonardo
+lisan: lisandro
+lolo: lorenzo
+lore: lorena lorenzo
+lu: lucia luciana lucila luz lucas luciano
+luca: lucas
+luchi: lucia luciano luciana lucila
+lucho: luciano luis
+luli: lucia luciana lucila
+luqui: lucas
+luquitas: lucas
+luisito: luis
+maca: macarena
+magui: magali magdalena
+male: malena
+manu: manuel manuela
+manolo: manuel
+mar: marina mariana maria marcela martina
+marce: marcelo marcela
+mari: maria mariana marina mariela maria-jose
+mati: matias
+mauri: mauricio mauro
+maxi: maximiliano maximo
+mayco: maico michael
+meli: melina melisa melissa
+mel: melina melisa melissa
+mica: micaela
+mili: milagros milena
+mile: milena
+miguelito: miguel
+moni: monica
+nahue: nahuel
+nati: natalia
+nico: nicolas nicole
+noe: noelia
+nehue: nehuen
+orne: ornella
+pablito: pablo
+pame: pamela
+pao: paola
+pato: patricio patricia
+patri: patricia patricio
+pau: paula paulina
+pedrito: pedro
+pepe: jose
+pili: pilar
+rafa: rafael rafaela
+rama: ramiro
+rami: ramiro
+ro: rocio rodrigo romina
+rochi: rocio
+rodri: rodrigo
+romi: romina
+ricky: ricardo
+richard: ricardo
+robert: roberto
+sabri: sabrina
+sami: samuel samanta
+santi: santiago santino
+seba: sebastian
+sebas: sebastian
+sergi: sergio
+sofi: sofia
+sol: soledad
+sole: soledad
+stefi: stefania estefania
+tami: tamara
+tati: tatiana
+tefi: estefania stefania
+teo: teodoro mateo
+thiago: tiago
+tincho: martin
+tin: martin valentin agustin
+toni: antonio
+tony: antonio
+tomi: tomas
+tom: tomas
+valen: valentin valentina valentino
+vale: valeria valentina valentin
+vani: vanesa vanessa
+vane: vanesa vanessa
+vero: veronica
+vicky: victoria
+vicki: victoria
+vic: victoria victor
+wally: walter
+yami: yamila yamil
+yani: yanina
+yesi: yesica
+zai: zaira
+`.trim().split('\n').map(r => { const [apodo, nombres] = r.split(': '); return [apodo, nombres.split(' ')]; }));
+
+// "santi" → santi, santiago, santino.  "santiago" → santiago, santi.
+function nombresParecidos(nombre) {
+  const otros = Object.keys(APODOS).filter(a => APODOS[a].includes(nombre));
+  return [...new Set([nombre, ...(APODOS[nombre] || []), ...otros])].map(n => n.replace(/-/g, ' '));
+}

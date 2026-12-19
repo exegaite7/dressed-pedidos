@@ -107,6 +107,7 @@ function limpiarCliente(c) {
     nombre: texto(c.nombre) || 'Sin nombre',
     contacto: texto(c.contacto),
     notas: texto(c.notas, 1000),
+    otrosNombres: texto(c.otrosNombres),   // separados por coma, para que se encuentre en la página del QR
     tarjeta: !!c.tarjeta,
     puntosBase: entero(c.puntosBase),      // los que traía de Notion + ajustes a mano
     uso10: !!c.uso10,
@@ -271,6 +272,7 @@ function unirClientes(a, b) {
       ...b,
       contacto: b.contacto || a.contacto,
       notas: juntar(b.notas, a.notas),
+      otrosNombres: [b.otrosNombres, a.otrosNombres].filter(Boolean).join(', '),
       tarjeta: b.tarjeta || a.tarjeta,
       uso10: b.uso10 || a.uso10,
       usoRemera: b.usoRemera || a.usoRemera,
@@ -333,7 +335,24 @@ const linkTarjetas = () => new URL('tarjeta.html', location.href).href;
 // TODO lo que se hace público. Ni teléfono, ni pedidos, ni deudas, ni notas.
 const tarjetaPublica = c => ({ puntos: puntosDe(c), uso10: c.uso10, usoRemera: c.usoRemera, meta10: META_DIEZ, metaRemera: META_REMERA });
 
-// Separa quién se puede consultar (llave → cliente) y quién no, con el motivo
+// Todas las llaves con las que alguien podría buscar a este cliente:
+// "Santi Pérez" → santi, santiago y santino; más los "Otros nombres" de su ficha.
+function llavesPosibles(c) {
+  const [nombre, ...resto] = palabrasDe(c.nombre);
+  const apellido = resto[resto.length - 1];
+  const personas = [];
+  const sumar = (n, cola) => nombresParecidos(n).forEach(x => personas.push(`${x} ${cola}`));
+  sumar(nombre, resto.join(' '));
+  if (resto.length > 1) { sumar(nombre, apellido); sumar(resto[0], apellido); } // sin el segundo nombre, o usando ese
+  for (const otro of c.otrosNombres.split(',').map(palabrasDe)) {
+    if (otro.length === 1) sumar(otro[0], apellido); // solo el nombre: le ponemos su apellido
+    else if (otro.length) personas.push(otro.join(' '));
+  }
+  return [...new Set(personas.map(claveTarjeta).filter(Boolean))];
+}
+
+// Separa quién se puede consultar y quién no, con el motivo.
+//   listas: un cliente por nombre principal    llaves: todo lo que se publica
 function tarjetasPublicas() {
   const listas = new Map();
   const problemas = new Map(); // id del cliente → motivo
@@ -347,7 +366,17 @@ function tarjetasPublicas() {
     listas.delete(k);
     for (const x of [otro, c]) problemas.set(x.id, 'Hay dos clientes con este nombre: agregale algo para distinguirlos, como el segundo nombre.');
   }
-  return { listas, problemas };
+  const llaves = new Map(listas);
+  const dudosas = new Set();
+  for (const c of listas.values()) {
+    for (const k of llavesPosibles(c)) {
+      if (primero.has(k) || dudosas.has(k)) continue; // es el nombre exacto de alguien: ese manda
+      const otro = llaves.get(k);
+      // "Fran Díaz" y "Franco Díaz": "Francisco Díaz" podría ser cualquiera de los dos
+      if (otro && otro !== c) { llaves.delete(k); dudosas.add(k); } else llaves.set(k, c);
+    }
+  }
+  return { listas, llaves, problemas };
 }
 
 function linkWhatsApp(contacto, mensaje) {

@@ -12,7 +12,7 @@
 // En gym-tracker va todo en UN documento. Acá usamos uno por pedido porque
 // vas a acumular cientos, y cada documento tiene un límite de 1 MB.
 // =========================================================
-import { firebaseConfig } from './firebase-config.js';
+import { firebaseConfig, DUENO } from './firebase-config.js';
 
 const app = window.app;
 const CDN = 'https://www.gstatic.com/firebasejs/10.12.2';
@@ -50,7 +50,7 @@ async function iniciar() {
   async function publicarTarjetas() {
     // Sin todos los datos de la nube, las cuentas darían mal
     if (!uid || !tarjetas || !listos.has('clientes') || !listos.has('pedidos')) return;
-    const quiero = new Map([...tarjetasPublicas().listas].map(([k, c]) => [k, tarjetaPublica(c)]));
+    const quiero = new Map([...tarjetasPublicas().llaves].map(([k, c]) => [k, tarjetaPublica(c)]));
     const cambios = [];
     for (const [llave, t] of quiero) if (tarjetas.get(llave) !== firma(t) && mandadas.get(llave) !== firma(t)) cambios.push([llave, t]);
     for (const llave of tarjetas.keys()) if (!quiero.has(llave) && mandadas.get(llave) !== 'borrada') cambios.push([llave, null]);
@@ -168,8 +168,14 @@ async function iniciar() {
 
   A.onAuthStateChanged(auth, persona => {
     dejarDeEscuchar();
-    uid = persona?.uid || '';
+    uid = '';
     if (!persona) { app.setNube({ estado: 'fuera' }); return; }
+    if (persona.uid !== DUENO) { // otra cuenta de Google: afuera, sin guardar nada
+      A.signOut(auth);
+      app.aviso('Esa cuenta no tiene acceso a este tablero.');
+      return;
+    }
+    uid = persona.uid;
     if (datos.dueno && datos.dueno !== uid) datos = vacio(); // libreta de otra cuenta
     if (!datos.dueno) { // primera vez: todo lo cargado sin cuenta se sube
       for (const tipo of TIPOS) for (const id of Object.keys(datos[tipo])) datos.pendientes[`${tipo}/${id}`] = true;
