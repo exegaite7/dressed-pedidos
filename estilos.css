@@ -160,7 +160,11 @@ h1 ~ .cuadros { margin-top: var(--e6); }
 .grafico svg:hover .pico:not(:hover) .globo { opacity: 0; }
 .pie-grafico { margin-top: var(--e2); }
 
-.dona { display: grid; grid-template-columns: minmax(7rem, 10rem) minmax(11.5rem, 1fr); gap: var(--e4); align-items: center; margin-top: var(--e5); }
+.dona { --tam: 7rem; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--e4); align-items: center; margin-top: var(--e5); }
+/* Ancho Y alto fijos: sin esto, Safari (iPhone) estira la dona a todo el
+   ancho y tapa los números. Chrome la acomodaba solo. */
+.dona .leyenda { flex: 1 1 11.5rem; min-width: 0; } /* si no entra al lado, baja */
+.dona svg { flex: none; display: block; width: var(--tam); height: var(--tam); }
 .dona circle { fill: none; stroke-width: 13; stroke: var(--linea); transform: rotate(-90deg); transform-origin: 50% 50%; }
 .dona circle.verde { stroke: var(--g-verde); }
 .dona circle.azul { stroke: var(--g-azul); }
@@ -226,14 +230,14 @@ h1 ~ .cuadros { margin-top: var(--e6); }
 .canje:has(:disabled) { cursor: default; opacity: .35; }
 .puntos { font-size: var(--t-medio); font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 .premio { font-weight: 600; font-size: var(--t-chico); color: var(--amarillo); }
-.rayo { flex: none; height: 1.5rem; fill: none; stroke: var(--borde); stroke-width: 5; }
+.rayo { --alto: 1.5rem; flex: none; height: var(--alto); width: calc(var(--alto) * 52 / 172); /* igual que la dona: las dos medidas, por Safari */ fill: none; stroke: var(--borde); stroke-width: 5; }
 .rayo.lleno { fill: var(--dorado); stroke: var(--dorado); }
 .rayos { display: flex; justify-content: space-between; max-width: 10rem; }
 .sello { display: grid; justify-items: center; gap: var(--e1); }
 .tarjeta { background: #000; border: 1px solid var(--linea); border-radius: var(--radio-g); padding: var(--e6); display: grid; gap: var(--e6); max-width: 24rem; width: 100%; margin: 0 auto; }
 .tarjeta-pie { display: flex; justify-content: space-between; gap: var(--e4); }
 .grandes { max-width: none; }
-.grandes .rayo { height: 3.5rem; }
+.grandes .rayo { --alto: 3.5rem; }
 .grandes small { font-size: .75rem; height: 1rem; color: var(--gris); }
 .grandes .sello { width: 2.25rem; }
 .canjes { display: flex; flex-wrap: wrap; gap: var(--e2) var(--e6); }
@@ -297,6 +301,7 @@ legend { margin-bottom: var(--e1); }
 .solo-cel { display: none !important; }
 
 /* ---------- Pantallas medianas ---------- */
+@media (min-width: 96rem) { .dona { --tam: 9rem; } }
 @media (max-width: 80rem) {
   .fichas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ficha { min-height: 0; }
@@ -343,7 +348,6 @@ legend { margin-bottom: var(--e1); }
   .total .ficha-valor { font-size: 2rem; }
   .cuadros { gap: var(--e2); margin-top: var(--e2); }
   .cuadro { padding: var(--e4) var(--e3); }
-  .dona { grid-template-columns: 7rem minmax(0, 1fr); }
   #panel { margin-top: var(--e3); }
   #panel-titulo { padding: var(--e4) var(--e4) 0; }
   #barra { padding: var(--e3) 0 0; flex-flow: column-reverse nowrap; align-items: stretch; }
