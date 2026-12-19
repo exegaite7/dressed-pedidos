@@ -452,6 +452,30 @@ const ACCIONES = {
     refrescarPedido();
     [...modal.querySelectorAll('[name=promo]')].find(i => i.value === x.id).focus();
   },
+  'ver-qr': () => abrirModal(formQR(), { tipo: 'qr' }),
+  'copiar-link': async () => {
+    try { await navigator.clipboard.writeText(linkTarjetas()); $('#resumen').textContent = 'Link copiado.'; }
+    catch { prompt('Copiá el link:', linkTarjetas()); }
+  },
+  // Una imagen grande, para que no se vea borrosa al imprimirla
+  'bajar-qr': () => {
+    const m = qr.matriz(linkTarjetas());
+    const punto = 32;
+    const lienzo = document.createElement('canvas');
+    lienzo.width = lienzo.height = (m.length + 8) * punto;
+    const pincel = lienzo.getContext('2d');
+    pincel.fillStyle = '#fff';
+    pincel.fillRect(0, 0, lienzo.width, lienzo.height);
+    pincel.fillStyle = '#000';
+    m.forEach((fila, y) => fila.forEach((negro, x) => { if (negro) pincel.fillRect((x + 4) * punto, (y + 4) * punto, punto, punto); }));
+    lienzo.toBlob(archivo => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(archivo);
+      a.download = 'dressed-qr-tarjeta.png';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }, 'image/png');
+  },
   'editar-promo': b => {
     const x = datos.promos[b.dataset.id];
     if (x) abrirModal(formPromo(x), { tipo: 'promo', registro: x });
@@ -612,7 +636,7 @@ document.addEventListener('keydown', e => {
 
 modal.addEventListener('submit', e => {
   e.preventDefault(); // que el navegador no recargue la página
-  ({ pedido: guardarPedido, pago: guardarPago, cliente: guardarCliente, borrar: borrarCliente, proveedor: guardarProveedor, promo: guardarPromo })[abierto.tipo]();
+  ({ pedido: guardarPedido, pago: guardarPago, cliente: guardarCliente, borrar: borrarCliente, proveedor: guardarProveedor, promo: guardarPromo })[abierto.tipo]?.();
 });
 
 // Atajo: la tecla N abre un pedido nuevo (si no estás escribiendo)
@@ -632,6 +656,8 @@ addEventListener('offline', dibujarNube);
 // ---------- Lo que nube.js puede usar ----------
 window.app = {
   aviso, dibujar,
+  // Cambió algo en las tarjetas publicadas: si tenés el QR abierto, se actualiza
+  tarjetasCambiaron() { if (abierto?.tipo === 'qr') modal.innerHTML = formQR(); },
   setNube(cambios) {
     Object.assign(ui.nube, cambios);
     if (ui.vista === 'ajustes') dibujar(); else dibujarNube();

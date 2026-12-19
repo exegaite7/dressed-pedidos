@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Esta es la página que ve el CLIENTE. No carga nada del tablero: ni datos.js,
+     ni app.js, ni la cuenta de Google. Solo puede pedir una tarjeta y mostrarla. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://firestore.googleapis.com; img-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Tu tarjeta · Dressed</title>
+<meta name="theme-color" content="#0b0c0f">
+<meta property="og:title" content="Tu tarjeta de fidelidad · Dressed">
+<meta property="og:description" content="Mirá cuántas compras llevás y qué premios tenés.">
+<meta property="og:image" content="https://exegaite7.github.io/dressed-pedidos/icono-512.png">
+<link rel="icon" href="icono-64.png" type="image/png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body class="cliente">
+<main>
+  <section id="buscador">
+    <img class="logo" src="logo.png" width="373" height="148" alt="Dressed">
+    <h1>Tu tarjeta de fidelidad</h1>
+    <p class="bajada">Escribí tu nombre y apellido para ver cuántas compras llevás.</p>
+    <form id="form" novalidate>
+      <label for="nombre">Nombre y apellido</label>
+      <input id="nombre" name="nombre" autocomplete="name" autocapitalize="words" spellcheck="false" maxlength="100" enterkeyhint="search">
+      <p class="error" id="error" role="alert"></p>
+      <button class="boton principal" id="buscar">Ver mi tarjeta</button>
+    </form>
+  </section>
+  <section id="tarjeta" aria-live="polite" hidden></section>
+</main>
+<noscript>Para ver tu tarjeta, activá JavaScript en el navegador.</noscript>
+<script src="clave.js"></script>
+<script src="tarjeta.js"></script>
+</body>
+</html>

@@ -7,6 +7,7 @@
 //   users/<tu id>/clientes/<id>  ← un documento por cliente
 //   users/<tu id>/promos/<id>    ← un documento por promoción
 //   users/<tu id>/proveedores/<id> ← un documento por proveedor
+//   tarjetas/<nombre-apellido>   ← lo ÚNICO público: compras y premios usados
 //
 // En gym-tracker va todo en UN documento. Acá usamos uno por pedido porque
 // vas a acumular cientos, y cada documento tiene un límite de 1 MB.
@@ -37,10 +38,55 @@ async function iniciar() {
   let cortar = [];           // funciones para dejar de escuchar la nube
   let listos = new Set();    // qué colecciones ya nos confirmó el servidor
   let fallados = new Set();  // las que el servidor rechazó (faltan las reglas, por ejemplo)
+  let tarjetas = null;       // las tarjetas públicas que hay en la nube (llave → contenido)
+  const mandadas = new Map(); // lo último que mandó este dispositivo, para no repetir
   let subiendo = false;
   let otraVez = false;
 
+  // Deja las tarjetas públicas igual que tus clientes. Compara y manda solo las
+  // diferencias: sirve igual si cargaste un pedido, corregiste un punto, borraste
+  // un cliente o le cambiaste el nombre, y se corrige sola si algo falló antes.
+  const firma = t => JSON.stringify([t.puntos, t.uso10, t.usoRemera, t.meta10, t.metaRemera]);
+  async function publicarTarjetas() {
+    // Sin todos los datos de la nube, las cuentas darían mal
+    if (!uid || !tarjetas || !listos.has('clientes') || !listos.has('pedidos')) return;
+    const quiero = new Map([...tarjetasPublicas().listas].map(([k, c]) => [k, tarjetaPublica(c)]));
+    const cambios = [];
+    for (const [llave, t] of quiero) if (tarjetas.get(llave) !== firma(t) && mandadas.get(llave) !== firma(t)) cambios.push([llave, t]);
+    for (const llave of tarjetas.keys()) if (!quiero.has(llave) && mandadas.get(llave) !== 'borrada') cambios.push([llave, null]);
+    for (let i = 0; i < cambios.length; i += 400) {
+      const parte = cambios.slice(i, i + 400);
+      const tanda = F.writeBatch(base);
+      for (const [llave, t] of parte) {
+        const donde = F.doc(base, 'tarjetas', llave);
+        if (t) tanda.set(donde, t); else tanda.delete(donde);
+        mandadas.set(llave, t ? firma(t) : 'borrada');
+      }
+      try { await tanda.commit(); } catch (e) {
+        console.error(e);
+        for (const [llave] of parte) mandadas.delete(llave);
+        app.setNube({ tarjetas: 'error' });
+        return;
+      }
+    }
+  }
+  function escucharTarjetas() {
+    return F.onSnapshot(F.collection(base, 'tarjetas'), { includeMetadataChanges: true }, foto => {
+      if (foto.metadata.fromCache || foto.metadata.hasPendingWrites) return; // esperamos lo confirmado
+      tarjetas = new Map(foto.docs.map(d => [d.id, firma(d.data())]));
+      app.setNube({ tarjetas: '' });
+      app.tarjetasCambiaron();
+      publicarTarjetas();
+    }, e => {
+      console.error(e);
+      tarjetas = null;
+      app.setNube({ tarjetas: 'error' });
+      app.tarjetasCambiaron();
+    });
+  }
+
   async function subir() {
+    publicarTarjetas();
     // No subimos nada hasta haber visto lo que hay en la nube: si no,
     // podríamos pisar un cambio más nuevo hecho desde el otro dispositivo.
     // Se mira caja por caja: si una falla, las otras se siguen subiendo.
@@ -76,7 +122,7 @@ async function iniciar() {
     }
   }
 
-  function dejarDeEscuchar() { cortar.forEach(x => x()); cortar = []; listos = new Set(); fallados = new Set(); }
+  function dejarDeEscuchar() { cortar.forEach(x => x()); cortar = []; listos = new Set(); fallados = new Set(); tarjetas = null; mandadas.clear(); }
 
   function escuchar(tipo) {
     return F.onSnapshot(F.collection(base, 'users', uid, tipo), { includeMetadataChanges: true }, foto => {
@@ -86,7 +132,7 @@ async function iniciar() {
       if (!foto.metadata.fromCache && !listos.has(tipo)) {
         listos.add(tipo);
         subir();
-      }
+      } else if (Object.keys(nuevos).length) publicarTarjetas();
       app.setNube({ bajando: listos.size + fallados.size < TIPOS.length });
     }, e => {
       console.error(e);
@@ -134,6 +180,6 @@ async function iniciar() {
     // en un celular nuevo la lista está vacía y parecería que se perdió todo.
     app.setNube({ estado: 'dentro', bajando: true, usuario: persona.email || persona.displayName || 'tu cuenta', error: '' });
     app.dibujar();
-    cortar = TIPOS.map(escuchar);
+    cortar = [...TIPOS.map(escuchar), escucharTarjetas()];
   });
 }

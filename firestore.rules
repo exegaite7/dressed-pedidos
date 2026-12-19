@@ -4,6 +4,24 @@ rules_version = '2';
 // saltear tocando la página. Lo que no está permitido acá, está prohibido.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Las tarjetas que ven los clientes. Es lo único público.
+    match /tarjetas/{llave} {
+      // El dueño del tablero: un número de cuenta, no es una contraseña
+      function esDressed() {
+        return request.auth != null
+          && request.auth.uid == 'OpDS7DweO2b9SXWWDtO7D8xD7s33'
+          && request.auth.token.firebase.sign_in_provider == 'google.com';
+      }
+      // "get" = pedir UNA sabiendo el nombre. "list" = ver todas: eso, solo vos.
+      allow get: if true;
+      allow list, delete: if esDressed();
+      // Aunque la página tuviera un error, acá no entra ningún otro dato
+      allow create, update: if esDressed()
+        && llave.matches('^[a-z0-9]+(-[a-z0-9]+)+$')
+        && request.resource.data.keys().hasOnly(['puntos', 'uso10', 'usoRemera', 'meta10', 'metaRemera'])
+        && request.resource.data.puntos is int;
+    }
+
     match /users/{userId}/{tipo}/{id} {
       // Solo vos, y entrando con Google
       function esDuenio() {

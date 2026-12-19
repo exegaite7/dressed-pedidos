@@ -250,6 +250,30 @@ textarea { width: 100%; min-height: 6rem; padding: var(--e3); font: inherit; col
 .grandes .sello { width: 2.25rem; }
 .canjes { display: flex; flex-wrap: wrap; gap: var(--e2) var(--e6); }
 
+/* ---------- Compartir tarjeta, y la página que ve el cliente ---------- */
+.qr { width: 14rem; height: 14rem; border-radius: var(--radio); }
+.compartir { justify-items: center; text-align: center; }
+.compartir .ayuda { max-width: 26rem; }
+.compartir .links { justify-content: center; }
+.boton:disabled { opacity: .5; cursor: default; }
+.modal-pie a.boton { text-decoration: none; }
+.cliente { min-height: 100dvh; display: grid; place-items: center; padding: var(--e6) var(--e4) max(var(--e6), env(safe-area-inset-bottom)); }
+.cliente main { width: 100%; max-width: 24rem; }
+.cliente section { display: grid; gap: var(--e4); justify-items: center; text-align: center; }
+.cliente form { width: 100%; display: grid; gap: var(--e2); text-align: left; margin-top: var(--e2); }
+.cliente form label { font-size: var(--t-chico); font-weight: 600; }
+.cliente form input { font-size: 1rem; min-height: 3rem; } /* con menos de 16px el iPhone hace zoom solo */
+.cliente form .boton { min-height: 3rem; margin-top: var(--e2); }
+.cliente .tarjeta { text-align: left; padding: var(--e5); }
+.cliente .tarjeta .logo { width: 7rem; }
+.cliente .tarjeta-pie span { text-transform: capitalize; overflow-wrap: anywhere; min-width: 0; }
+.cliente .tarjeta-pie strong { white-space: nowrap; }
+.premios { width: 100%; text-align: left; border: 1px solid var(--linea); border-radius: var(--radio-g); background: var(--hoja); padding: 0 var(--e5); }
+.premios li { display: flex; justify-content: space-between; align-items: center; gap: var(--e4); min-height: 3.25rem; border-top: 1px solid var(--linea); }
+.premios li:first-child { border-top: 0; }
+.premios .listo { color: var(--dorado-fuerte); font-weight: 700; }
+.premios .usado { color: var(--gris); }
+
 /* ---------- Vacío y ajustes ---------- */
 .vacio { padding: var(--e8) var(--e5); display: grid; gap: var(--e3); justify-items: start; max-width: 32rem; }
 .ajustes { display: grid; gap: var(--e4); max-width: 48rem; margin-top: var(--e2); }

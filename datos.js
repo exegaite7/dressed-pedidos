@@ -209,6 +209,9 @@ function fusionar(nuevos, vienenDeLaNube = false) {
         else datos.pendientes[clave] = true;
       } else if (vienenDeLaNube && r.actualizado === local.actualizado) {
         delete datos.pendientes[clave]; // la nube ya tiene esta versión
+        // Misma versión, pero este dispositivo pudo guardarla con la página vieja,
+        // que descartaba los campos que no conocía. La completa es la de la nube.
+        if (JSON.stringify(local) !== JSON.stringify(r)) { datos[tipo][r.id] = r; cambiados++; }
       }
     }
   }
@@ -325,6 +328,28 @@ const clientePorApodo = nombre => cliente(pedidos().find(p => cliente(p.clienteI
 const clienteExacto = nombre => clientes().find(c => simple(c.nombre) === simple(nombre)) || null;
 
 // Arma el link de WhatsApp si el contacto tiene un número (no un @ de Instagram)
+// ---------- Tarjetas que consultan los clientes ----------
+const linkTarjetas = () => new URL('tarjeta.html', location.href).href;
+// TODO lo que se hace público. Ni teléfono, ni pedidos, ni deudas, ni notas.
+const tarjetaPublica = c => ({ puntos: puntosDe(c), uso10: c.uso10, usoRemera: c.usoRemera, meta10: META_DIEZ, metaRemera: META_REMERA });
+
+// Separa quién se puede consultar (llave → cliente) y quién no, con el motivo
+function tarjetasPublicas() {
+  const listas = new Map();
+  const problemas = new Map(); // id del cliente → motivo
+  const primero = new Map();
+  for (const c of clientes().filter(x => x.tarjeta)) {
+    const k = claveTarjeta(c.nombre);
+    if (!k) { problemas.set(c.id, 'Falta el apellido: todavía no puede consultar su tarjeta.'); continue; }
+    const otro = primero.get(k);
+    if (!otro) { primero.set(k, c); listas.set(k, c); continue; }
+    // Dos con el mismo nombre: mejor no mostrar ninguna que mostrar la de otro
+    listas.delete(k);
+    for (const x of [otro, c]) problemas.set(x.id, 'Hay dos clientes con este nombre: agregale algo para distinguirlos, como el segundo nombre.');
+  }
+  return { listas, problemas };
+}
+
 function linkWhatsApp(contacto, mensaje) {
   let n = String(contacto || '').replace(/\D/g, '').replace(/^0+/, '');
   if (n.length < 10) return '';

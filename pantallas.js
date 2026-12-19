@@ -178,13 +178,15 @@ const FILTROS_TARJETA = {
   premio: ['Con premio', c => premiosDe(c).length > 0],
   cerca: ['Les falta 1', c => c.tarjeta && [META_DIEZ - 1, META_REMERA - 1].includes(puntosDe(c))],
   sin: ['Sin tarjeta', c => !c.tarjeta],
+  no: ['No puede consultar', c => tarjetasPublicas().problemas.has(c.id)],
 };
 
 function vistaTarjeta(ui) {
   const { todos, lista, filtros } = filtrarClientes(ui, FILTROS_TARJETA);
   lista.sort((a, b) => b.tarjeta - a.tarjeta || puntosDe(b) - puntosDe(a));
   return {
-    cabecera: `<h1>Tarjeta de fidelidad</h1><p class="bajada">${META_DIEZ} compras: 10% de descuento. ${META_REMERA} compras: remera gratis.</p>`,
+    cabecera: `<div class="cabecera-accion"><div><h1>Tarjeta de fidelidad</h1><p class="bajada">${META_DIEZ} compras: 10% de descuento. ${META_REMERA} compras: remera gratis.</p></div>
+      <button class="boton" data-accion="ver-qr">QR para clientes</button></div>`,
     filtros,
     lista: !todos.length ? sinClientes() : !lista.length ? sinCoincidencias()
       : `<div class="tabla"><div class="fila fila-tarjeta titulos" aria-hidden="true"><span>Cliente</span><span>Compras</span><span></span><span>Premio</span><span>Usó 10%</span><span>Usó remera</span></div>${lista.map(filaTarjeta).join('')}</div>`,
@@ -460,6 +462,28 @@ const promoNueva = (oculta = false) => `<div class="promo-nueva" ${oculta ? 'hid
   <div class="campo"><label for="promo-suma">Cuántas compras suma</label><input id="promo-suma" data-promo="suma" inputmode="numeric" value="1" autocomplete="off"></div>
   <button type="button" class="boton" data-accion="agregar-promo">Agregar promoción</button></div>`;
 
+// ---------- Ventana: el QR para los clientes ----------
+function formQR() {
+  const link = linkTarjetas();
+  const { listas, problemas } = tarjetasPublicas();
+  const n = listas.size;
+  const aviso = ui.nube.estado !== 'dentro' ? 'Entrá con tu cuenta de Google en Ajustes para activar las consultas.'
+    : ui.nube.tarjetas ? 'Firebase no dejó publicar las tarjetas. Revisá que las reglas estén publicadas.'
+    : `${plural(n, 'cliente ya puede', 'clientes ya pueden')} consultar su tarjeta.${problemas.size ? ` ${plural(problemas.size, 'todavía no: mirá', 'todavía no: mirá')} el filtro “No puede consultar”.` : ''}`;
+  const mensaje = `Hola! Ya podés ver tu tarjeta de fidelidad de Dressed: escribí tu nombre y apellido y te muestra cuántas compras llevás y tus premios. ${link}`;
+  return `<form id="form-qr" novalidate>${cabezaModal('QR para tus clientes')}
+    <div class="modal-cuerpo compartir">
+      ${qr.svg(link, 'Código QR para consultar la tarjeta')}
+      <p>Es el mismo para todos. Lo escanean, escriben su nombre y apellido y ven su tarjeta.</p>
+      <p class="ayuda">Muestra las compras y si ya usó el 10% o la remera. No muestra pedidos, deudas ni teléfonos, y no da acceso a tu tablero. Quien sepa el nombre y apellido de otra persona puede ver esa tarjeta.</p>
+      <div class="links"><button type="button" class="boton chico" data-accion="copiar-link">Copiar link</button>
+        <a class="boton chico" href="https://wa.me/?text=${encodeURIComponent(mensaje)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+        <a class="boton chico" href="${esc(link)}" target="_blank" rel="noopener">Ver como cliente</a></div>
+    </div>
+    <footer class="modal-pie"><p id="resumen" aria-live="polite">${aviso}</p><p class="error" id="error" role="alert"></p>
+      <button type="button" class="boton principal" data-accion="bajar-qr">Descargar QR</button></footer></form>`;
+}
+
 // ---------- Ventana: editar una promoción ----------
 function formPromo(x) {
   return `<form id="form-promo" novalidate>${cabezaModal(`Editar ${esc(x.nombre)}`)}
@@ -577,7 +601,8 @@ function formCliente(c, esNuevo = false) {
       ${c.tarjeta && !esNuevo ? `<div class="tarjeta"><img class="logo" src="logo.png" width="373" height="148" alt="Dressed">${rayos(c, true)}
         <p class="tarjeta-pie"><span>${esc(c.nombre)}</span><strong>${plural(pts, 'compra', 'compras')}</strong></p></div>
       <div class="canjes">${tilde('uso10', 'Ya usó el 10%', c.uso10)}${tilde('usoRemera', 'Ya retiró la remera', c.usoRemera)}
-        ${pts >= META_REMERA && c.usoRemera ? `<button type="button" class="boton" data-accion="tarjeta-nueva">Empezar tarjeta nueva (descuenta ${META_REMERA} compras)</button>` : ''}</div>` : ''}
+        ${pts >= META_REMERA && c.usoRemera ? `<button type="button" class="boton" data-accion="tarjeta-nueva">Empezar tarjeta nueva (descuenta ${META_REMERA} compras)</button>` : ''}</div>
+      ${tarjetasPublicas().problemas.has(c.id) ? `<p class="nota">${tarjetasPublicas().problemas.get(c.id)}</p>` : ''}` : ''}
       <div class="dos">${campo('nombre', 'Nombre y apellido', esNuevo ? '' : c.nombre)}${campo('contacto', 'WhatsApp o Instagram', c.contacto)}</div>
       ${campo('notas', 'Notas', c.notas)}
       ${tilde('tarjeta', 'Tiene tarjeta de fidelidad', c.tarjeta)}
