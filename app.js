@@ -316,6 +316,30 @@ function guardarCliente() {
   aviso(esNuevo ? `${nombre} ya está en Clientes` : 'Cambios guardados');
 }
 
+function guardarProveedor() {
+  const { registro: v, esNuevo } = abierto;
+  const leer = n => f(n).value.trim().replace(/\s+/g, ' ');
+  const nombre = leer('nombre');
+  if (!nombre) { error('Falta el nombre.'); return f('nombre').focus(); }
+  if (proveedores().some(x => x.id !== v.id && simple(x.nombre) === simple(nombre))) { error('Ya hay otro proveedor con ese nombre.'); return f('nombre').focus(); }
+  // Avisamos ahora y no cuando falte el botón en la lista
+  if (leer('whatsapp') && !linkWhatsApp(leer('whatsapp'), '')) { error('Al WhatsApp le faltan números: poné también la característica.'); return f('whatsapp').focus(); }
+  if (leer('instagram') && !linkInstagram(leer('instagram'))) { error('Ese Instagram no parece válido. Poné solo el usuario, como @marca.'); return f('instagram').focus(); }
+  if (leer('web') && !linkWeb(leer('web'))) { error('Esa página web no parece válida.'); return f('web').focus(); }
+  // Si escribís "camperas" y ya existe "Camperas", usamos la que está
+  const extra = leer('otroProducto');
+  const marcados = [...modal.querySelectorAll('[name=productos]:checked')].map(x => x.value);
+  if (extra) marcados.push(tiposDeProducto().find(t => simple(t) === simple(extra)) || extra[0].toUpperCase() + extra.slice(1));
+  const ok = guardar([['proveedores', {
+    ...v, nombre, localidad: leer('localidad'), whatsapp: leer('whatsapp'), instagram: leer('instagram'),
+    web: leer('web'), otro: leer('otro'), productos: marcados, notas: f('notas').value.trim(),
+  }]]);
+  if (!ok) return;
+  cerrarModal(true);
+  dibujar();
+  aviso(esNuevo ? `${nombre} ya está en Proveedores` : 'Cambios guardados');
+}
+
 // Explica qué va a pasar, antes de que pase
 function refrescarBorrar() {
   const c = abierto.registro;
@@ -366,6 +390,22 @@ const ACCIONES = {
     const c = limpiarCliente({ id: nuevoId(), tarjeta: true });
     abrirModal(formCliente(c, true), { tipo: 'cliente', registro: c, esNuevo: true });
     f('nombre').focus();
+  },
+  'ver-proveedor': b => {
+    const v = datos.proveedores[b.dataset.id];
+    if (v) abrirModal(formProveedor(v), { tipo: 'proveedor', registro: v });
+  },
+  'nuevo-proveedor': () => {
+    const v = limpiarProveedor({ id: nuevoId() });
+    abrirModal(formProveedor(v, true), { tipo: 'proveedor', registro: v, esNuevo: true });
+    f('nombre').focus();
+  },
+  'borrar-proveedor': () => {
+    const antes = datos.proveedores[abierto.registro.id];
+    guardar([['proveedores', { ...antes, borrado: true }]]);
+    cerrarModal(true);
+    dibujar();
+    aviso(`${antes.nombre} se borró`, () => guardar([['proveedores', antes]]));
   },
   'registrar-nuevo': () => {
     tocado = true;
@@ -454,7 +494,7 @@ const ACCIONES = {
   entrar: () => window.nube?.entrar(),
   salir: () => window.nube?.salir(),
   exportar: () => {
-    const archivo = new Blob([JSON.stringify({ app: 'dressed-pedidos', pedidos: datos.pedidos, clientes: datos.clientes, promos: datos.promos }, null, 1)], { type: 'application/json' });
+    const archivo = new Blob([JSON.stringify({ app: 'dressed-pedidos', pedidos: datos.pedidos, clientes: datos.clientes, promos: datos.promos, proveedores: datos.proveedores }, null, 1)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(archivo);
     a.download = `dressed-copia-${hoy()}.json`;
@@ -550,7 +590,7 @@ document.addEventListener('keydown', e => {
 
 modal.addEventListener('submit', e => {
   e.preventDefault(); // que el navegador no recargue la página
-  ({ pedido: guardarPedido, pago: guardarPago, cliente: guardarCliente, borrar: borrarCliente })[abierto.tipo]();
+  ({ pedido: guardarPedido, pago: guardarPago, cliente: guardarCliente, borrar: borrarCliente, proveedor: guardarProveedor })[abierto.tipo]();
 });
 
 // Atajo: la tecla N abre un pedido nuevo (si no estás escribiendo)

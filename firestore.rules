@@ -11,8 +11,8 @@ service cloud.firestore {
           && request.auth.uid == userId
           && request.auth.token.firebase.sign_in_provider == 'google.com';
       }
-      allow read: if esDuenio() && tipo in ['pedidos', 'clientes', 'promos'];
-      allow create, update: if esDuenio() && tipo in ['pedidos', 'clientes', 'promos']
+      allow read: if esDuenio() && tipo in ['pedidos', 'clientes', 'promos', 'proveedores'];
+      allow create, update: if esDuenio() && tipo in ['pedidos', 'clientes', 'promos', 'proveedores']
         && request.resource.data.id == id
         && request.resource.data.actualizado is number;
       // Sin "delete": la página marca como borrado, nunca elimina de verdad

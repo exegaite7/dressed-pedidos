@@ -207,6 +207,38 @@ function filaTarjeta(c) {
   </div>`;
 }
 
+// ---------- Proveedores ----------
+function vistaProveedores(ui) {
+  const todos = proveedores();
+  const q = simple(ui.busqueda);
+  const usados = tiposDeProducto().filter(t => todos.some(v => v.productos.includes(t)));
+  const tipo = usados.includes(ui.filtro) ? ui.filtro : '';
+  const lista = todos.filter(v => !tipo || v.productos.includes(tipo))
+    .filter(v => !q || simple([v.nombre, v.localidad, v.otro, v.instagram, v.notas, ...v.productos].join(' ')).includes(q));
+  return {
+    cabecera: `<div class="cabecera-accion"><div><h1>Proveedores</h1><p class="bajada">${plural(todos.length, 'registrado', 'registrados')}</p></div>
+      <button class="boton" data-accion="nuevo-proveedor">Agregar proveedor</button></div>`,
+    buscar: 'Buscar proveedor, producto o lugar',
+    filtros: [['todos', 'Todos', todos.length], ...usados.map(t => [t, t, todos.filter(v => v.productos.includes(t)).length])],
+    lista: !todos.length ? vacioHTML('Todavía no hay proveedores', 'Agregá uno acá, o importá los de Notion desde Ajustes.')
+      : !lista.length ? vacioHTML('Sin resultados', 'Ningún proveedor coincide.')
+      : `<div class="tabla">${lista.map(filaProveedor).join('')}</div>`,
+  };
+}
+
+const linksProveedor = v => [['WhatsApp', linkWhatsApp(v.whatsapp, 'Hola! Te escribo de Dressed.')], ['Instagram', linkInstagram(v.instagram)], ['Web', linkWeb(v.web)]]
+  .filter(([, url]) => url)
+  .map(([cartel, url]) => `<a class="boton chico" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${cartel} de ${esc(v.nombre)}">${cartel}</a>`).join('');
+
+function filaProveedor(v) {
+  return `<div class="fila fila-proveedor">
+    <div class="celda-cliente">${avatar(v.nombre)}<div><button class="enlace cubre" data-accion="ver-proveedor" data-id="${esc(v.id)}" data-foco="prov-${esc(v.id)}">${esc(v.nombre)}</button>
+      ${v.localidad ? `<p class="sublinea">${esc(v.localidad)}</p>` : ''}</div></div>
+    <div class="celda-detalle">${v.productos.length ? `<p>${esc(v.productos.join(', '))}</p>` : ''}${v.notas ? `<p class="sublinea recorte">${esc(v.notas)}</p>` : ''}</div>
+    <div class="links">${linksProveedor(v)}</div>
+  </div>`;
+}
+
 // ---------- Ajustes ----------
 function vistaAjustes(ui) {
   const n = Object.keys(datos.pendientes).length;
@@ -392,7 +424,7 @@ function vistaReportes() {
   };
 }
 
-const VISTAS = { dashboard: vistaDashboard, pedidos: vistaPedidos, clientes: vistaClientes, deudas: vistaDeudas, tarjeta: vistaTarjeta, reportes: vistaReportes, ajustes: vistaAjustes };
+const VISTAS = { dashboard: vistaDashboard, pedidos: vistaPedidos, clientes: vistaClientes, deudas: vistaDeudas, tarjeta: vistaTarjeta, proveedores: vistaProveedores, reportes: vistaReportes, ajustes: vistaAjustes };
 
 // ---------- Piezas de formulario ----------
 const cabezaModal = titulo => `<header class="modal-cabeza"><h2 id="modal-titulo">${titulo}</h2><button type="button" class="cerrar" data-accion="cerrar" aria-label="Cerrar">${icono('cerrar')}</button></header>`;
@@ -479,6 +511,23 @@ function formPago(p) {
       ${opciones('Método de pago', 'metodo', METODOS, METODOS.includes(p.metodo) ? p.metodo : METODOS[0])}
     </div>
     ${pieModal('Registrar pago')}</form>`;
+}
+
+// ---------- Ventana: proveedor ----------
+function formProveedor(v, esNuevo = false) {
+  const links = linksProveedor(v);
+  return `<form id="form-proveedor" novalidate>${cabezaModal(esNuevo ? 'Agregar proveedor' : esc(v.nombre))}
+    <div class="modal-cuerpo">
+      ${links ? `<div class="links">${links}</div>` : ''}
+      <div class="dos">${campo('nombre', 'Nombre', esNuevo ? '' : v.nombre)}${campo('localidad', 'Localidad', v.localidad)}</div>
+      <fieldset class="campo"><legend>Qué vende</legend><div class="opciones">${tiposDeProducto().map(t => `<label><input type="checkbox" name="productos" value="${esc(t)}" ${v.productos.includes(t) ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div></fieldset>
+      ${campo('otroProducto', 'Otro producto que no está en la lista', '', 'placeholder="Camperas"')}
+      <div class="dos">${campo('whatsapp', 'WhatsApp', v.whatsapp, 'type="tel" placeholder="11 2345 6789"')}${campo('instagram', 'Instagram', v.instagram, 'autocapitalize="none" placeholder="@marca"')}</div>
+      <div class="dos">${campo('web', 'Página web', v.web, 'inputmode="url" autocapitalize="none" placeholder="marca.com.ar"')}${campo('otro', 'Dirección u otro contacto', v.otro)}</div>
+      <div class="campo"><label for="f-notas">Notas</label><textarea id="f-notas" name="notas" rows="4" placeholder="Compra mínima, descuentos, envíos">${esc(v.notas)}</textarea></div>
+      ${esNuevo ? '' : '<button type="button" class="enlace rojo borrar" data-accion="borrar-proveedor">Borrar proveedor</button>'}
+    </div>
+    ${pieModal(esNuevo ? 'Guardar proveedor' : 'Guardar cambios')}</form>`;
 }
 
 // ---------- Ventana: borrar un cliente que tiene pedidos o compras ----------

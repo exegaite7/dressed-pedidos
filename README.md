@@ -10,6 +10,7 @@ Funciona sin internet y se sincroniza entre la PC y el celular.
 - **Cuentas**: quién te debe. Una fila por persona con todo lo que debe. "Registrar pago" descuenta la deuda.
 - **Clientes**: la agenda, con los pedidos y la deuda de cada uno.
 - **Tarjeta de fidelidad**: compras acumuladas, premios y cuáles ya se usaron.
+- **Proveedores**: a quién comprarle, filtrado por producto, con botones de WhatsApp, Instagram y web.
 - **Reportes**: ventas mes a mes y mejores clientes.
 - **Borrar un cliente**: tocá su nombre y, al final de la ficha, "Borrar cliente". Si está repetido, podés pasarle sus pedidos y compras al otro.
 - **Ajustes**: promociones, importar, copia de seguridad y cuenta.

@@ -15,8 +15,10 @@ const ESTADOS = ['Pendiente', 'En proceso', 'Entregado'];
 const METODOS = ['Transferencia', 'Efectivo', 'Mercado Pago', 'Mixto', 'Por la web'];
 const META_DIEZ = 4;   // compras para el 10% de descuento
 const META_REMERA = 8; // compras para la remera gratis
-// Las tres "cajas" donde guardamos cosas. Si algún día sumás otra, se agrega acá.
-const TIPOS = ['pedidos', 'clientes', 'promos'];
+// Las "cajas" donde guardamos cosas. Si algún día sumás otra, se agrega acá
+// y también en firestore.rules: si no, la nube la rechaza.
+const TIPOS = ['pedidos', 'clientes', 'promos', 'proveedores'];
+const PRODUCTOS = ['Remeras', 'Buzos', 'Jeans', 'Bermudas', 'Jogging', 'Camisas', 'Chombas', 'Accesorios'];
 
 // ---------- Utilidades ----------
 const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -123,13 +125,29 @@ function limpiarPromo(x) {
     borrado: !!x.borrado,
   };
 }
-const LIMPIAR = { pedidos: limpiarPedido, clientes: limpiarCliente, promos: limpiarPromo };
+
+function limpiarProveedor(v) {
+  return {
+    id: texto(v.id, 80),
+    nombre: texto(v.nombre) || 'Sin nombre',
+    localidad: texto(v.localidad),
+    whatsapp: texto(v.whatsapp, 60),
+    instagram: texto(v.instagram, 100),
+    web: texto(v.web),
+    otro: texto(v.otro),                   // dirección, mail, Facebook...
+    productos: [...new Set((Array.isArray(v.productos) ? v.productos : []).map(x => texto(x, 40).trim()).filter(Boolean))].slice(0, 30),
+    notas: texto(v.notas, 2000),
+    actualizado: Math.max(0, entero(v.actualizado)),
+    borrado: !!v.borrado,
+  };
+}
+const LIMPIAR = { pedidos: limpiarPedido, clientes: limpiarCliente, promos: limpiarPromo, proveedores: limpiarProveedor };
 
 // ---------- La libreta ----------
 // pedidos y clientes se guardan como { id: registro } para encontrarlos al toque.
 // pendientes: qué cambios todavía no llegaron a la nube.
 const vacio = () => ({
-  pedidos: {}, clientes: {}, pendientes: {}, dueno: '',
+  pedidos: {}, clientes: {}, proveedores: {}, pendientes: {}, dueno: '',
   promos: { 'promo-2x1': limpiarPromo({ id: 'promo-2x1', nombre: '2x1', cada: 2, suma: 1, actualizado: 1 }) },
 });
 let datos = leerLibreta();
@@ -299,6 +317,27 @@ function linkWhatsApp(contacto, mensaje) {
   if (n.length < 10) return '';
   if (!n.startsWith('54')) n = '549' + n; // 54 = Argentina, 9 = celular
   return `https://wa.me/${n}?text=${encodeURIComponent(mensaje)}`;
+}
+
+// ---------- Proveedores ----------
+const proveedores = () => Object.values(datos.proveedores).filter(v => !v.borrado).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+// Los tipos de siempre y después los que hayas inventado vos
+const tiposDeProducto = () => [...new Set([...PRODUCTOS, ...proveedores().flatMap(v => v.productos)])];
+
+// Solo dejamos pasar direcciones web de verdad. Un link "javascript:..."
+// ejecutaría código al tocarlo. Si no sirve, devuelve ''.
+function linkWeb(web) {
+  const t = String(web || '').trim();
+  if (!t) return '';
+  try {
+    const u = new URL(/^[a-z][a-z\d+.-]*:/i.test(t) ? t : 'https://' + t);
+    return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : '';
+  } catch { return ''; }
+}
+// "@marca", "marca" o el link entero → el link al perfil
+function linkInstagram(ig) {
+  const usuario = String(ig || '').trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/^@/, '').split(/[/?#]/)[0];
+  return /^[\w.]{1,30}$/.test(usuario) ? `https://www.instagram.com/${usuario}/` : '';
 }
 
 // ---------- Números del Dashboard y de Reportes ----------
