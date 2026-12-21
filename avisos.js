@@ -78,7 +78,7 @@ function mensajeAviso(c, grupo, puedeConsultar) {
       + [pts && `llevás ${plural(pts, 'compra', 'compras')}`, tiene ? `ya podés usar ${tiene}` : falta].filter(Boolean).join(' y ') + '.';
   }
   // El link solo si va a encontrar su tarjeta: si no, le mostraría un error
-  return `${t}${puedeConsultar ? `\n\nMirá tu tarjeta: ${linkTarjetas()}` : ''}\n\nSi preferís no recibir estos avisos, decime y listo.`;
+  return `${t}${puedeConsultar ? `\n\nMirá cómo va tu tarjeta acá: ${linkTarjetas()}` : ''}\n\nSi preferís no recibir estos avisos, decime y listo.`;
 }
 
 const NOMBRE_CLAVE = clave => (clave.startsWith('premio:') ? `Premio: ${clave.slice(7).split('+').join(' y ')}`
