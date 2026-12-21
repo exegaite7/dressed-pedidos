@@ -99,7 +99,7 @@ async function pedir(nombre) {
       parecidas.set(claveTarjeta(x), x);
     }
   });
-  const halladas = (await Promise.all([...parecidas.values()].slice(0, 40).map(pedirUna))).filter(Boolean);
+  const halladas = (await Promise.all([...parecidas.values()].slice(0, 60).map(pedirUna))).filter(Boolean);
   // Si aparecen dos distintas no sabemos cuál es: mejor ninguna que la de otro
   return new Set(halladas.map(t => JSON.stringify(t))).size === 1 ? halladas[0] : null;
 }

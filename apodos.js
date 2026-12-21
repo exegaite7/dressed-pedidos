@@ -191,8 +191,35 @@ yesi: yesica
 zai: zaira
 `.trim().split('\n').map(r => { const [apodo, nombres] = r.split(': '); return [apodo, nombres.split(' ')]; }));
 
-// "santi" → santi, santiago, santino.  "santiago" → santiago, santi.
+// Más nombres completos, para reconocer cuando alguien escribe uno cortado
+// ("exeq", "santia") y para no confundir dos que empiezan igual (Juan y Juana).
+const COMPLETOS = new Set([...Object.values(APODOS).flat().filter(n => !n.includes('-')), ...`
+abel abigail abril adolfo agustina aldana alma amalia amanda ambar amparo ana analia angel angela angeles antonia
+araceli armando arturo aurora axel azul bernardo bianca brian bruno candela carla carmen cecilio celina cesar
+cintia clara constantino cruz dante delfina denis diana dimas dolores dylan efrain elena elsa elvira enrique enzo
+ernesto esteban ester estela eva evelyn fatima faustino fausto felix fermin fiorella franca gael giovanni gloria
+graciela gregorio guido hector helena hernan hilario horacio hugo ian ignacia ines irene irina isabel isabella
+isaias ivan ivo jacinto javier jazmin jimena joel jose josue juan juana julieta justina justo karen kevin lara
+lautaro leila leticia lidia liliana lola lourdes luana ludmila luis luisa luz magdalena maite malena marcos margarita
+maria mariano marta matilde mauro maximo mercedes mia miguel miranda miriam mirta morena nadia nahir nehuen nelson
+nestor nora norberto norma octavio olga olivia omar oriana oscar osvaldo pablo paul paz pedro priscila ramon raquel
+raul rene renata renzo ricardo rita rosa rosario ruben ruth salvador samuel santos sara saul selena sergio silvana
+silvia simon susana tadeo teresa thiago tobias ulises uma uriel valentina valerio vicente violeta virginia walter
+ximena yago yolanda zoe
+`.trim().split(/\s+/)]);
+
+// Todas las formas de escribir un nombre, de la más a la menos probable:
+//   "santi"    → santi, santiago, santino   (apodo)
+//   "santiago" → santiago, santi            (al revés: así lo anotaste vos)
+//   "exeq"     → exeq, exequiel             (cortado, desde 3 letras)
 function nombresParecidos(nombre) {
   const otros = Object.keys(APODOS).filter(a => APODOS[a].includes(nombre));
-  return [...new Set([nombre, ...(APODOS[nombre] || []), ...otros])].map(n => n.replace(/-/g, ' '));
+  const cortados = [];
+  if (nombre.length > 2 && !COMPLETOS.has(nombre)) cortados.push(...[...COMPLETOS].filter(n => n.startsWith(nombre)));
+  // Un nombre entero no es el corte de otro: "Juana" no puede dar la tarjeta de "Juan"
+  if (COMPLETOS.has(nombre)) for (let n = nombre.length - 1; n > 2; n--) {
+    const corto = nombre.slice(0, n);
+    if (!COMPLETOS.has(corto)) cortados.push(corto);
+  }
+  return [...new Set([nombre, ...(APODOS[nombre] || []), ...otros, ...cortados])].map(n => n.replace(/-/g, ' '));
 }
