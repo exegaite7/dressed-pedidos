@@ -383,7 +383,8 @@ function tarjetasPublicas() {
   return { listas, llaves, problemas };
 }
 
-function linkWhatsApp(contacto, mensaje) {
+// Sin mensaje abre el chat vacío
+function linkWhatsApp(contacto, mensaje = '') {
   const escrito = String(contacto || '').trim();
   let n = escrito.replace(/\D/g, '').replace(/^0+/, '');
   if (n.length < 10) return '';
@@ -395,7 +396,7 @@ function linkWhatsApp(contacto, mensaje) {
     if (n.length === 12) n = n.replace(/^(11|[23]\d{2}|[23]\d{3})15(?=\d{6,8}$)/, '$1'); // "341 15 512-3456"
     n = '549' + n;
   }
-  return `https://wa.me/${n}?text=${encodeURIComponent(mensaje)}`;
+  return `https://wa.me/${n}${mensaje ? `?text=${encodeURIComponent(mensaje)}` : ''}`;
 }
 
 // ---------- Proveedores ----------

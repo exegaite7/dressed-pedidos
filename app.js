@@ -642,6 +642,11 @@ modal.addEventListener('input', e => {
     const n = aNumero(t.value);
     t.value = n ? n.toLocaleString('es-AR') : '';
   }
+  if (abierto.tipo === 'cliente' && t.name === 'contacto') { // el botón sigue al número que estás escribiendo
+    const chat = modal.querySelector('[data-chat]');
+    chat.href = linkWhatsApp(t.value);
+    chat.hidden = !linkWhatsApp(t.value);
+  }
   if (abierto.tipo === 'pago') refrescarPago();
   if (abierto.tipo === 'borrar') refrescarBorrar();
   if (abierto.tipo !== 'pedido') return;

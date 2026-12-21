@@ -152,6 +152,13 @@ function filtrarClientes(ui, filtros) {
 const sinClientes = () => vacioHTML('Todavía no hay clientes', 'Agregá uno acá, o registralo mientras cargás un pedido.');
 const sinCoincidencias = () => vacioHTML('Sin resultados', 'Ningún cliente coincide.');
 
+// Abre el chat con el cliente. En la ficha está siempre, aunque escondido: aparece
+// apenas escribís un número válido. En la lista, solo si lo tiene.
+function botonChat(c, siempre = false) {
+  const url = linkWhatsApp(c.contacto);
+  return url || siempre ? `<a class="boton chico" data-chat ${url ? `href="${esc(url)}"` : 'hidden'} target="_blank" rel="noopener noreferrer" aria-label="Abrir WhatsApp con ${esc(c.nombre)}">WhatsApp</a>` : '';
+}
+
 function vistaClientes(ui) {
   const { todos, lista, filtros } = filtrarClientes(ui, FILTROS_CLIENTES);
   return {
@@ -166,7 +173,7 @@ function vistaClientes(ui) {
           <div class="celda-cliente">${avatar(c.nombre)}<div><button class="enlace cubre" data-accion="ver-cliente" data-id="${esc(c.id)}" data-foco="cli-${esc(c.id)}">${esc(c.nombre)}</button>
             ${c.contacto || c.notas ? `<p class="sublinea">${esc([c.contacto, c.notas].filter(Boolean).join(' · '))}</p>` : ''}</div></div>
           <span class="sublinea">${plural(pedidosDe(c.id).length, 'pedido', 'pedidos')}${ultima ? `, último ${fechaCorta(ultima)}` : ''}</span>
-          <span class="der">${deuda ? `<span class="chip rojo">Debe ${plata(deuda)}</span>` : ''}</span>
+          <div class="links">${deuda ? `<span class="chip rojo">Debe ${plata(deuda)}</span>` : ''}${botonChat(c)}</div>
         </div>`;
       }).join('')}</div>`,
   };
@@ -604,6 +611,7 @@ function formCliente(c, esNuevo = false) {
         ${pts >= META_REMERA && c.usoRemera ? `<button type="button" class="boton" data-accion="tarjeta-nueva">Empezar tarjeta nueva (descuenta ${META_REMERA} compras)</button>` : ''}</div>
       ${tarjetasPublicas().problemas.has(c.id) ? `<p class="nota">${tarjetasPublicas().problemas.get(c.id)}</p>` : ''}` : ''}
       <div class="dos">${campo('nombre', 'Nombre y apellido', esNuevo ? '' : c.nombre)}${campo('contacto', 'WhatsApp o Instagram', c.contacto)}</div>
+      <div class="links">${botonChat(c, true)}</div>
       ${campo('notas', 'Notas', c.notas)}
       ${campo('otrosNombres', 'Otros nombres con los que puede buscar su tarjeta', c.otrosNombres, 'placeholder="Felipe, Pipi"')}
       ${tilde('tarjeta', 'Tiene tarjeta de fidelidad', c.tarjeta)}
