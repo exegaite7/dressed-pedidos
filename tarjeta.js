@@ -129,7 +129,7 @@ document.getElementById('form').addEventListener('submit', async e => {
   boton.textContent = 'Buscando…';
   try {
     const t = await pedir(nombre);
-    if (!t) { error('No encontramos una tarjeta con ese nombre. Revisá que el apellido esté bien escrito, probá con tu apodo, o escribinos y lo revisamos.'); return campo.focus(); }
+    if (!t) { error('No encontramos una tarjeta con ese nombre. Revisá que tu nombre y apellido estén completos y bien escritos. Si sigue sin aparecer, escribinos.'); return campo.focus(); }
     actual = nombre;
     dibujar(t);
     mostrar(true);

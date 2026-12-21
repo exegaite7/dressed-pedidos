@@ -49,7 +49,8 @@ emma: emmanuel emanuel
 emanuel: emmanuel
 eri: erica erika
 euge: eugenia eugenio
-eze: ezequiel
+exe: exequiel ezequiel
+eze: ezequiel exequiel
 fabi: fabian fabiana fabio
 facu: facundo
 fede: federico federica

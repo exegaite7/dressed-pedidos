@@ -263,6 +263,8 @@ textarea { width: 100%; min-height: 6rem; padding: var(--e3); font: inherit; col
 .cliente form { width: 100%; display: grid; gap: var(--e2); text-align: left; margin-top: var(--e2); }
 .cliente form label { font-size: var(--t-chico); font-weight: 600; }
 .cliente form input { font-size: 1rem; min-height: 3rem; } /* con menos de 16px el iPhone hace zoom solo */
+.cliente .ayuda { display: grid; gap: var(--e1); padding: var(--e3); border: 1px solid var(--amarillo); border-radius: var(--radio); font-size: var(--t-chico); color: var(--gris); }
+.cliente .ayuda strong { color: var(--amarillo); }
 .cliente form .boton { min-height: 3rem; margin-top: var(--e2); }
 .cliente .tarjeta { text-align: left; padding: var(--e5); }
 .cliente .tarjeta .logo { width: 7rem; }

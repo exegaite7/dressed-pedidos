@@ -26,7 +26,8 @@
     <p class="bajada">Escribí tu nombre y apellido para ver cuántas compras llevás.</p>
     <form id="form" novalidate>
       <label for="nombre">Nombre y apellido</label>
-      <input id="nombre" name="nombre" autocomplete="name" autocapitalize="words" spellcheck="false" maxlength="100" enterkeyhint="search">
+      <input id="nombre" name="nombre" autocomplete="name" autocapitalize="words" spellcheck="false" maxlength="100" enterkeyhint="search" aria-describedby="ayuda">
+      <p class="ayuda" id="ayuda"><strong>Por favor, ingresá tu nombre y apellido completos</strong>Por ejemplo: Santiago Pérez, no Santi Pérez.</p>
       <p class="error" id="error" role="alert"></p>
       <button class="boton principal" id="buscar">Ver mi tarjeta</button>
     </form>
