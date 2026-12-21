@@ -26,6 +26,14 @@ const diasDesde = iso => {
 const PREMIO_TEXTO = { '10% de descuento': 'tu 10% de descuento', 'Remera gratis': 'tu remera gratis' };
 const premiosEnTexto = c => premiosDe(c).reverse().map(p => PREMIO_TEXTO[p]).join(' y ');
 
+// Con el motivo, para que se entienda de dónde salió el premio
+function premioConMotivo(c) {
+  const p = premiosDe(c);
+  const diez = p.includes('10% de descuento') && `usar tu 10% de descuento por alcanzar las ${META_DIEZ} compras`;
+  const remera = p.includes('Remera gratis') && `reclamar tu remera gratis por alcanzar las ${META_REMERA}${diez ? '' : ' compras'}`;
+  return `${[diez, remera].filter(Boolean).join(' y ')} en tu tarjeta de fidelidad`;
+}
+
 // El premio que sigue y cuánto falta, o null si ya no queda ninguno
 function proximoPremio(c) {
   const pts = puntosDe(c);
@@ -70,7 +78,7 @@ function mensajeAviso(c, grupo, puedeConsultar) {
   const sigue = proximoPremio(c);
   const falta = sigue && `${sigue.faltan === 1 ? 'te falta 1 compra' : `te faltan ${sigue.faltan} compras`} para ${sigue.texto}`;
   let t;
-  if (grupo === 'premio') t = `¡Hola ${nombre}! Te escribo de Dressed ⚡ Ya podés usar ${premiosEnTexto(c)}. Avisame cuando quieras aprovecharlo.`;
+  if (grupo === 'premio') t = `¡Hola ${nombre}! Te escribo de Dressed ⚡ Ya podés ${premioConMotivo(c)}. Avisame cuando quieras aprovecharlo.`;
   else if (grupo === 'falta') t = `¡Hola ${nombre}! Te escribo de Dressed ⚡ Ya casi: ${falta}.`;
   else {
     const tiene = premiosEnTexto(c);
