@@ -607,6 +607,7 @@ function formCliente(c, esNuevo = false) {
       ${campo('notas', 'Notas', c.notas)}
       ${campo('otrosNombres', 'Otros nombres con los que puede buscar su tarjeta', c.otrosNombres, 'placeholder="Felipe, Pipi"')}
       ${tilde('tarjeta', 'Tiene tarjeta de fidelidad', c.tarjeta)}
+      ${tilde('aceptaAvisos', 'Acepta que le avise por WhatsApp', c.aceptaAvisos)}
       ${contador('puntos', esNuevo ? 'Compras que ya tiene' : 'Compras acumuladas (para corregir a mano)', pts)}
       ${esNuevo ? '' : `<div class="campo"><span class="etiqueta">Pedidos</span>${lista.length ? `<ul class="pagos">${lista.map(p => `<li>
         <button type="button" class="enlace" data-accion="editar" data-id="${esc(p.id)}">#${p.num} ${esc(enLinea(p.producto))}</button><span class="sublinea">${plata(p.total)}</span>

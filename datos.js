@@ -112,6 +112,9 @@ function limpiarCliente(c) {
     puntosBase: entero(c.puntosBase),      // los que traía de Notion + ajustes a mano
     uso10: !!c.uso10,
     usoRemera: !!c.usoRemera,
+    aceptaAvisos: !!c.aceptaAvisos,        // nos dijo que sí a recibir WhatsApp
+    // Qué avisos ya le mandaste, para no repetirlos
+    avisos: (Array.isArray(c.avisos) ? c.avisos : []).map(a => ({ clave: texto(a?.clave, 80), fecha: fecha(a?.fecha) })).filter(a => a.clave).slice(-20),
     actualizado: Math.max(0, entero(c.actualizado)),
     borrado: !!c.borrado,
   };
@@ -276,6 +279,9 @@ function unirClientes(a, b) {
       tarjeta: b.tarjeta || a.tarjeta,
       uso10: b.uso10 || a.uso10,
       usoRemera: b.usoRemera || a.usoRemera,
+      // El permiso es del número que queda, no del otro
+      aceptaAvisos: b.contacto ? b.aceptaAvisos : a.aceptaAvisos,
+      avisos: [...a.avisos, ...b.avisos],
       // Las compras de los pedidos viajan con cada pedido: acá sumamos solo las
       // que estaban anotadas a mano o venían de Notion, para no contar doble.
       puntosBase: puntosDe(b) + puntosDe(a) - puntosNuevos(b.id) - puntosNuevos(a.id),
@@ -378,9 +384,17 @@ function tarjetasPublicas() {
 }
 
 function linkWhatsApp(contacto, mensaje) {
-  let n = String(contacto || '').replace(/\D/g, '').replace(/^0+/, '');
+  const escrito = String(contacto || '').trim();
+  let n = escrito.replace(/\D/g, '').replace(/^0+/, '');
   if (n.length < 10) return '';
-  if (!n.startsWith('54')) n = '549' + n; // 54 = Argentina, 9 = celular
+  // WhatsApp pide 54 (Argentina) + 9 (celular) + característica + número, sin el 15.
+  // Con otro código de país ("+598...") lo dejamos como está.
+  if (!escrito.startsWith('+') || n.startsWith('54')) {
+    if (n.length > 11 && n.startsWith('54')) n = n.slice(2).replace(/^0/, '');
+    if (n.length > 10 && n.startsWith('9')) n = n.slice(1);
+    if (n.length === 12) n = n.replace(/^(11|[23]\d{2}|[23]\d{3})15(?=\d{6,8}$)/, '$1'); // "341 15 512-3456"
+    n = '549' + n;
+  }
   return `https://wa.me/${n}?text=${encodeURIComponent(mensaje)}`;
 }
 

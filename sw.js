@@ -5,8 +5,8 @@
 // internet. Guarda una copia de los archivos y, si no hay señal, los
 // entrega él. No guarda pedidos: eso lo hace datos.js.
 // =========================================================
-const CAJA = 'dressed-v17';
-const ARCHIVOS = ['./', 'index.html', 'estilos.css', 'datos.js', 'clave.js', 'qr.js', 'pantallas.js', 'app.js', 'nube.js', 'firebase-config.js',
+const CAJA = 'dressed-v18';
+const ARCHIVOS = ['./', 'index.html', 'estilos.css', 'datos.js', 'clave.js', 'qr.js', 'pantallas.js', 'avisos.js', 'app.js', 'nube.js', 'firebase-config.js',
   'manifest.webmanifest', 'logo.png', 'icono-64.png', 'icono-180.png', 'icono-512.png'];
 
 self.addEventListener('install', e => {

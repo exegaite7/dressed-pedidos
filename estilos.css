@@ -83,6 +83,7 @@ main { padding: var(--e6) var(--e8) var(--e12); width: 100%; max-width: 92rem; m
 
 /* ---------- Botones, campos y etiquetas ---------- */
 .boton { display: inline-flex; align-items: center; justify-content: center; gap: var(--e2); min-height: 2.5rem; padding: 0 var(--e4); background: var(--hoja-2); border: 1px solid var(--linea); border-radius: var(--radio); font-weight: 600; white-space: nowrap; transition: background var(--rapido), border-color var(--rapido); }
+a.boton:not(.principal) { color: inherit; } /* si no, el navegador los pinta de violeta */
 .boton:hover { border-color: var(--borde); background: var(--linea); }
 .principal { min-height: 2.75rem; background: var(--dorado); border-color: var(--dorado); color: var(--sobre-dorado); }
 .principal:hover { background: var(--dorado-fuerte); border-color: var(--dorado-fuerte); }
@@ -230,6 +231,8 @@ textarea { width: 100%; min-height: 6rem; padding: var(--e3); font: inherit; col
 .deudor-pedidos .enlace { font-weight: 500; }
 .deudor-pedidos li { display: flex; justify-content: space-between; gap: var(--e4); align-items: center; }
 .deudor-monto { grid-column: 3; text-align: right; font-size: var(--t-medio); font-weight: 700; line-height: 2.5rem; color: var(--rojo); font-variant-numeric: tabular-nums; }
+
+.reglas-aviso { display: grid; grid-template-columns: repeat(2, minmax(0, 13rem)); gap: var(--e3); margin-top: var(--e4); align-items: end; }
 
 /* ---------- Tarjeta de fidelidad ---------- */
 .fila-tarjeta { grid-template-columns: minmax(0, 1fr) 10rem 1.75rem 9rem 4rem 5rem; }

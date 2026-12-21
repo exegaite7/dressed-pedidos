@@ -317,12 +317,14 @@ function guardarCliente() {
   if (!nombre) { error('Falta el nombre.'); return f('nombre').focus(); }
   const otro = clienteExacto(nombre);
   if (otro && otro.id !== c.id) { error('Ya hay otro cliente con ese nombre.'); return f('nombre').focus(); }
+  if (f('aceptaAvisos').checked && !linkWhatsApp(f('contacto').value, '')) { error('Para avisarle falta su WhatsApp, con la característica.'); return f('contacto').focus(); }
   guardar([['clientes', {
     ...c, nombre,
     contacto: f('contacto').value.trim(),
     notas: f('notas').value.trim(),
     otrosNombres: f('otrosNombres').value.trim(),
     tarjeta: f('tarjeta').checked,
+    aceptaAvisos: f('aceptaAvisos').checked,
     uso10: f('uso10') ? f('uso10').checked : c.uso10,
     usoRemera: f('usoRemera') ? f('usoRemera').checked : c.usoRemera,
     // Las compras se muestran sumadas (base + pedidos nuevos). Guardamos solo la base.
@@ -395,6 +397,11 @@ function borrarCliente() {
   cerrarModal(true);
   dibujar();
   aviso(pasar ? `${c.nombre} se unió con ${b.nombre}` : `${c.nombre} se borró`, () => guardar(antes));
+}
+
+function quitarAviso(id, clave) {
+  const c = datos.clientes[id];
+  guardar([['clientes', { ...c, avisos: c.avisos.filter(a => a.clave !== clave) }]]);
 }
 
 // ---------- Acciones: un botón con data-accion="x" ejecuta ACCIONES.x ----------
@@ -545,11 +552,24 @@ const ACCIONES = {
   },
   'tarjeta-nueva': () => {
     const c = datos.clientes[abierto.registro.id];
-    guardar([['clientes', { ...c, puntosBase: c.puntosBase - META_REMERA, uso10: false, usoRemera: false }]]);
+    guardar([['clientes', { ...c, puntosBase: c.puntosBase - META_REMERA, uso10: false, usoRemera: false, avisos: [] }]]);
     cerrarModal(true);
     dibujar();
     aviso(`Tarjeta nueva para ${c.nombre}`, () => guardar([['clientes', c]]));
   },
+  // El link abre WhatsApp por su cuenta. No podemos saber si al final lo mandaste:
+  // lo anotamos igual y, si no fue así, se corrige en el filtro "Enviados".
+  avisar: b => {
+    const antes = datos.clientes[b.dataset.id];
+    const { clave } = b.dataset;
+    // Un instante después, para no borrar el link mientras el navegador lo abre
+    setTimeout(() => {
+      guardar([['clientes', { ...antes, avisos: [...antes.avisos.filter(a => a.clave !== clave), { clave, fecha: hoy() }] }]]);
+      dibujar();
+      aviso(`Anotado: aviso a ${antes.nombre}`, () => quitarAviso(antes.id, clave));
+    });
+  },
+  'quitar-aviso': b => { quitarAviso(b.dataset.id, b.dataset.clave); dibujar(); },
   entrar: () => window.nube?.entrar(),
   salir: () => window.nube?.salir(),
   exportar: () => {
@@ -595,6 +615,11 @@ document.addEventListener('change', e => {
   if (t.dataset.cambio === 'periodo') {
     ui.periodo = t.value;
     try { localStorage.setItem('dressed-periodo', t.value); } catch { /* sin lugar: vale hasta cerrar */ }
+    dibujar();
+  }
+  if (t.dataset.cambio === 'regla-aviso') {
+    reglaAviso[t.dataset.campo] = Number(t.value);
+    try { localStorage.setItem(CLAVE_AVISOS, JSON.stringify(reglaAviso)); } catch { /* sin lugar: vale hasta cerrar */ }
     dibujar();
   }
   if (t.dataset.cambio === 'canje') {
