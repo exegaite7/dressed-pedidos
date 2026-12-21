@@ -156,7 +156,7 @@ const sinCoincidencias = () => vacioHTML('Sin resultados', 'Ningún cliente coin
 // apenas escribís un número válido. En la lista, solo si lo tiene.
 function botonChat(c, siempre = false) {
   const url = linkWhatsApp(c.contacto);
-  return url || siempre ? `<a class="boton chico" data-chat ${url ? `href="${esc(url)}"` : 'hidden'} target="_blank" rel="noopener noreferrer" aria-label="Abrir WhatsApp con ${esc(c.nombre)}">WhatsApp</a>` : '';
+  return url || siempre ? `<a class="boton chat" data-chat ${url ? `href="${esc(url)}"` : 'hidden'} target="_blank" rel="noopener noreferrer" title="Abrir WhatsApp" aria-label="Abrir WhatsApp con ${esc(c.nombre)}">${icono('whatsapp')}</a>` : '';
 }
 
 function vistaClientes(ui) {

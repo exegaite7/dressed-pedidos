@@ -83,6 +83,8 @@ main { padding: var(--e6) var(--e8) var(--e12); width: 100%; max-width: 92rem; m
 
 /* ---------- Botones, campos y etiquetas ---------- */
 .boton { display: inline-flex; align-items: center; justify-content: center; gap: var(--e2); min-height: 2.5rem; padding: 0 var(--e4); background: var(--hoja-2); border: 1px solid var(--linea); border-radius: var(--radio); font-weight: 600; white-space: nowrap; transition: background var(--rapido), border-color var(--rapido); }
+.chat { width: 2.75rem; min-height: 2.75rem; padding: 0; }
+.chat .icono { width: 1.5rem; height: 1.5rem; fill: #25d366; stroke: none; } /* el verde de WhatsApp */
 a.boton:not(.principal) { color: inherit; } /* si no, el navegador los pinta de violeta */
 .boton:hover { border-color: var(--borde); background: var(--linea); }
 .principal { min-height: 2.75rem; background: var(--dorado); border-color: var(--dorado); color: var(--sobre-dorado); }
@@ -419,7 +421,7 @@ legend { margin-bottom: var(--e1); }
   .boton.chico { min-height: 2.75rem; }
   .fila-cliente > .celda-cliente { grid-column: 1; }
   .fila-cliente > .sublinea { grid-column: 1; grid-row: 2; }
-  .fila-cliente > .links { grid-column: 2; grid-row: 1 / 3; flex-direction: column; align-items: flex-end; }
+  .fila-cliente > .links { grid-column: 2; grid-row: 1 / 3; flex-wrap: nowrap; align-items: center; }
   .fila-tarjeta { grid-template-columns: minmax(0, 1fr) 8.5rem 1.5rem; gap: 0 var(--e3); padding: var(--e3) var(--e4); }
   .fila-tarjeta .premio { grid-column: 1; grid-row: 2; }
   .fila-tarjeta .canje { grid-row: 2; justify-self: end; }
