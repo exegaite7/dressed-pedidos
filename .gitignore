@@ -1,2 +1,5 @@
 importar-*.json
 dressed-copia-*.json
+
+# Archivos internos de Firebase al publicar
+.firebase/

@@ -20,6 +20,14 @@ Funciona sin internet y se sincroniza entre la PC y el celular.
 Cada prenda suma 1 compra. Con promoción suma lo que diga esa promoción (2x1: cada 2 prendas, 1 compra),
 y en cada pedido podés marcar varias promociones y cambiar el número. Con 4 compras hay 10% de descuento y con 8, una remera gratis.
 
+## Dónde está publicada
+
+- **Página**: <https://dressed-pedidos.web.app> (Firebase Hosting, proyecto `dressed-pedidos`).
+- **Publicar un cambio**: en esta carpeta, `npx firebase-tools deploy --only hosting --project dressed-pedidos`.
+  Solo sube la página: las reglas de la base se siguen publicando a mano en la consola.
+- La dirección vieja (`exegaite7.github.io/dressed-pedidos`) sale de la rama `gh-pages` de GitHub
+  y solo redirige a la nueva, así siguen andando los QR y links que ya repartiste.
+
 ## Publicarla y conectar PC + celular (una sola vez)
 
 Es lo mismo que hiciste con `gym-tracker`, con un proyecto nuevo de Firebase.
