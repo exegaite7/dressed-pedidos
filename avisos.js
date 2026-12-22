@@ -90,7 +90,10 @@ function mensajeAviso(c, grupo, puedeConsultar) {
   const falta = sigue && `${sigue.faltan === 1 ? 'te falta 1 compra' : `te faltan ${sigue.faltan} compras`} para ${sigue.texto}`;
   let t;
   if (grupo === 'premio') t = `¡Hola ${nombre}! Te escribo de Dressed ⚡ Ya podés ${premioConMotivo(c)}. Avisame cuando quieras aprovecharlo.`;
-  else if (grupo === 'falta') t = `¡Hola ${nombre}! Te escribo de Dressed ⚡ Ya casi: ${falta}.`;
+  // Dice qué gana y cuándo lo puede usar, para que den ganas de volver
+  else if (grupo === 'falta') t = `¡Hola ${nombre}! Te escribo de Dressed ⚡ Ya casi: en tu tarjeta de fidelidad de Dressed, `
+    + `${sigue.faltan === 1 ? 'te falta 1 compra' : `te faltan ${sigue.faltan} compras`} para obtener `
+    + `${sigue.id === 'diez' ? 'el beneficio del 10% de descuento en tu próxima compra' : 'tu remera gratis'}.`;
   else {
     const tiene = premiosEnTexto(c);
     const inicio = `¡Hola ${nombre}! Te escribo de Dressed ⚡ Hace un tiempo que no te vemos.`;
