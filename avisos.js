@@ -82,8 +82,12 @@ function mensajeAviso(c, grupo, puedeConsultar) {
   else if (grupo === 'falta') t = `¡Hola ${nombre}! Te escribo de Dressed ⚡ Ya casi: ${falta}.`;
   else {
     const tiene = premiosEnTexto(c);
-    t = `¡Hola ${nombre}! Te escribo de Dressed ⚡ Hace un tiempo que no te vemos. Acordate de tu tarjeta de fidelidad: `
-      + [pts && `llevás ${plural(pts, 'compra', 'compras')}`, tiene ? `ya podés usar ${tiene}` : falta].filter(Boolean).join(' y ') + '.';
+    const inicio = `¡Hola ${nombre}! Te escribo de Dressed ⚡ Hace un tiempo que no te vemos.`;
+    // Ya usó los dos premios: le agradecemos y lo invitamos a empezar otra
+    if (!tiene && !sigue) t = `${inicio} Ya completaste tu tarjeta de fidelidad, ¡gracias por bancarnos! Escribime y arrancamos una nueva.`;
+    else t = `${inicio} Acordate de tu tarjeta de fidelidad: `
+      + [pts && `llevás ${plural(pts, 'compra', 'compras')}`, tiene ? `ya podés usar ${tiene}` : falta].filter(Boolean).join(' y ')
+      + '. ¿Querés que te muestre lo nuevo?'; // una pregunta es más fácil de responder
   }
   // El link solo si va a encontrar su tarjeta: si no, le mostraría un error
   return `${t}${puedeConsultar ? `\n\nMirá cómo va tu tarjeta acá: ${linkTarjetas()}` : ''}\n\nSi preferís no recibir estos avisos, decime y listo.`;
