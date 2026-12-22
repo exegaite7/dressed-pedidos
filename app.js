@@ -38,6 +38,9 @@ function dibujar() {
   pintarGraficos();
   const deben = deudores().length;
   $('#cuantos-deben').textContent = deben || '';
+  // Cuántos avisos hay para mandar, en el menú (y en "Más", en el celular)
+  const avisos = cerrado() ? 0 : avisosListos().length;
+  document.querySelectorAll('.cuantos-avisos').forEach(b => { b.textContent = avisos || ''; });
   document.querySelectorAll('[data-nav]').forEach(b => {
     if (b.dataset.nav.split(' ').includes(ui.vista)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
@@ -582,6 +585,25 @@ const ACCIONES = {
     });
   },
   'quitar-aviso': b => { quitarAviso(b.dataset.id, b.dataset.clave); dibujar(); },
+  // Modo en fila: los avisos que ves en la lista, uno atrás del otro
+  fila: () => {
+    if (!paraLaFila.length) return;
+    fila = { lista: [...paraLaFila], i: 0, enviados: 0, salteados: 0 };
+    abrirModal(ventanaFila(), { tipo: 'fila' });
+  },
+  'fila-saltear': () => { fila.i++; fila.salteados++; abrirModal(ventanaFila(), { tipo: 'fila' }); },
+  // Igual que "Enviar por WhatsApp": lo anotamos un instante después, para no
+  // cambiar la ventana mientras el navegador abre el link
+  'fila-enviar': b => {
+    const { id, clave } = b.dataset;
+    setTimeout(() => {
+      const antes = datos.clientes[id];
+      guardar([['clientes', { ...antes, avisos: [...antes.avisos.filter(a => a.clave !== clave), { clave, fecha: hoy() }] }]]);
+      fila.i++; fila.enviados++;
+      if (modal.open && abierto?.tipo === 'fila') abrirModal(ventanaFila(), { tipo: 'fila' });
+      dibujar();
+    });
+  },
   entrar: () => window.nube?.entrar(),
   salir: () => window.nube?.salir(),
   exportar: () => {

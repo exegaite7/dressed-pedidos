@@ -114,6 +114,44 @@ function mensajeAviso(c, grupo, puedeConsultar) {
 const NOMBRE_CLAVE = clave => (clave.startsWith('premio:') ? `Premio: ${clave.slice(7).split('+').join(' y ')}`
   : clave === 'falta:diez' ? 'Le faltaba poco para el 10%' : clave === 'falta:remera' ? 'Le faltaba poco para la remera' : 'Hacía mucho que no compraba');
 
+// A quién se le puede escribir hoy (tiene número, permiso y algo para decirle).
+// Lo usan la pantalla, la fila y el numerito del menú.
+function avisosListos() {
+  const orden = Object.keys(GRUPOS_AVISO);
+  return clientes().filter(c => c.tarjeta && !faltaParaAvisar(c))
+    .map(c => ({ c, a: avisoPara(c) })).filter(x => x.a)
+    .sort((x, y) => orden.indexOf(x.a.grupo) - orden.indexOf(y.a.grupo));
+}
+
+// ---------- Modo en fila: uno atrás del otro ----------
+// Se guarda a quiénes había al empezar. Si mientras tanto alguno ya no corresponde
+// (por ejemplo, lo mandaste desde la lista), se saltea solo.
+let fila = null;
+let paraLaFila = []; // lo que muestra la lista ahora, con el filtro elegido
+
+function ventanaFila() {
+  const vigente = ([id, clave]) => { const c = datos.clientes[id]; return c && !c.borrado && !faltaParaAvisar(c) && avisoPara(c)?.clave === clave; };
+  while (fila.i < fila.lista.length && !vigente(fila.lista[fila.i])) fila.i++;
+  if (fila.i >= fila.lista.length) {
+    return `<div>${cabezaModal('Mandar avisos')}<div class="modal-cuerpo fila-fin">
+      <p class="titulo-fila">¡Listo!</p>
+      <p class="bajada">${fila.enviados ? `Anotaste ${plural(fila.enviados, 'aviso', 'avisos')}.` : 'No mandaste ningún aviso.'}${fila.salteados ? ` Salteaste ${plural(fila.salteados, 'cliente', 'clientes')}: siguen en la lista.` : ''}</p></div>
+      <footer class="modal-pie"><button type="button" class="boton principal" data-accion="cerrar">Cerrar</button></footer></div>`;
+  }
+  const c = datos.clientes[fila.lista[fila.i][0]];
+  const a = avisoPara(c);
+  const { listas } = tarjetasPublicas();
+  const m = mensajeAviso(c, a.grupo, [...listas.values()].some(x => x.id === c.id));
+  const total = fila.lista.length;
+  return `<div>${cabezaModal('Mandar avisos')}<div class="modal-cuerpo">
+    <div class="progreso-fila"><span>${fila.i + 1} de ${total}</span><progress class="barra-fila" max="${total}" value="${fila.i}" aria-label="Avisos mandados o salteados"></progress></div>
+    <div class="celda-cliente">${avatar(c.nombre)}<div><p class="titulo-fila">${esc(c.nombre)}</p><p class="sublinea">${esc(a.motivo)}</p></div></div>
+    <p class="mensaje-fila renglones">${esc(m)}</p>
+    <p class="ayuda">Tocá Enviar: se abre WhatsApp con el mensaje listo. Cuando vuelvas, ya está el siguiente.</p></div>
+    <footer class="modal-pie fila-pie"><button type="button" class="boton" data-accion="fila-saltear">Saltear</button>
+      <a class="boton principal" href="${esc(linkWhatsApp(c.contacto, m))}" target="_blank" rel="noopener noreferrer" data-accion="fila-enviar" data-id="${esc(c.id)}" data-clave="${esc(a.clave)}">${icono('whatsapp')} Enviar a ${esc(c.nombre.split(' ')[0])}</a></footer></div>`;
+}
+
 // ---------- La pantalla ----------
 function vistaAvisos(ui) {
   const conTarjeta = clientes().filter(c => c.tarjeta);
@@ -122,14 +160,12 @@ function vistaAvisos(ui) {
   const { listas } = tarjetasPublicas();
   const consultables = new Set([...listas.values()].map(c => c.id));
 
-  const listos = [], sinDatos = [];
+  const listos = avisosListos();
+  const sinDatos = [];
   for (const c of conTarjeta) {
     const falta = faltaParaAvisar(c);
-    const a = avisoPara(c);
-    if (falta) sinDatos.push({ c, falta, a }); else if (a) listos.push({ c, a });
+    if (falta) sinDatos.push({ c, falta, a: avisoPara(c) });
   }
-  const orden = Object.keys(GRUPOS_AVISO);
-  listos.sort((x, y) => orden.indexOf(x.a.grupo) - orden.indexOf(y.a.grupo));
   sinDatos.sort((x, y) => !!y.a - !!x.a); // primero a quienes hoy les avisarías algo
   const enviados = clientes().flatMap(c => c.avisos.map(a => ({ c, a }))).sort((x, y) => y.a.fecha.localeCompare(x.a.fecha));
   const deHoy = enviados.filter(x => x.a.fecha === hoy()).length;
@@ -156,16 +192,21 @@ function vistaAvisos(ui) {
     filas = sinDatos.filter(x => busca(x.c)).map(filaSinDatos);
     vacia = ['No falta nada', 'Todos los que tienen tarjeta pueden recibir avisos.'];
   } else {
-    filas = listos.filter(x => (!GRUPOS_AVISO[ui.filtro] || x.a.grupo === ui.filtro) && busca(x.c)).map(filaListo);
+    const visibles = listos.filter(x => (!GRUPOS_AVISO[ui.filtro] || x.a.grupo === ui.filtro) && busca(x.c));
+    paraLaFila = visibles.map(x => [x.c.id, x.a.clave]);
+    filas = visibles.map(filaListo);
     vacia = ['No hay avisos para mandar', sinDatos.length
       ? `A ${plural(sinDatos.length, 'cliente le falta', 'clientes les falta')} el WhatsApp o el permiso. Completalos en “Faltan datos”.`
       : 'Cuando alguien gane un premio, esté cerca o deje de comprar, aparece acá.'];
   }
   const elegir = (id, cartel, lista, valor) => `<div class="campo"><label for="${id}">${cartel}</label><select id="${id}" data-cambio="regla-aviso" data-campo="${id.slice(6)}" data-foco="${id}">${lista.map(([v, t]) => `<option value="${v}" ${v === valor ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
 
+  const enLista = !['enviados', 'datos'].includes(ui.filtro);
+  if (!enLista) paraLaFila = [];
   return {
-    cabecera: `<h1>Avisos</h1><p class="bajada">El mensaje ya viene escrito: lo revisás en WhatsApp y lo enviás.${deHoy ? ` Hoy anotaste ${plural(deHoy, 'envío', 'envíos')}.` : ''}</p>
-      <div class="reglas-aviso">${elegir('aviso-cerca', 'Avisar cuando les falten', [[1, '1 compra'], [2, '1 o 2 compras'], [3, 'Hasta 3 compras']], reglaAviso.cerca)}${elegir('aviso-dias', 'Avisar si no compran hace', [30, 45, 60, 90].map(d => [d, `${d} días`]), reglaAviso.dias)}</div>`,
+    cabecera: `${enLista && paraLaFila.length ? `<div class="cabecera-accion"><div>` : ''}<h1>Avisos</h1><p class="bajada">El mensaje ya viene escrito: lo revisás en WhatsApp y lo enviás.${deHoy ? ` Hoy anotaste ${plural(deHoy, 'envío', 'envíos')}.` : ''}</p>
+      <div class="reglas-aviso">${elegir('aviso-cerca', 'Avisar cuando les falten', [[1, '1 compra'], [2, '1 o 2 compras'], [3, 'Hasta 3 compras']], reglaAviso.cerca)}${elegir('aviso-dias', 'Avisar si no compran hace', [30, 45, 60, 90].map(d => [d, `${d} días`]), reglaAviso.dias)}</div>${enLista && paraLaFila.length ? `</div>
+      <button class="boton principal" data-accion="fila">Mandar en fila (${paraLaFila.length})</button></div>` : ''}`,
     filtros: [['todos', 'Para enviar', listos.length], ...Object.entries(GRUPOS_AVISO).map(([k, t]) => [k, t, listos.filter(x => x.a.grupo === k).length]),
       ['enviados', 'Enviados', enviados.length], ['datos', 'Faltan datos', sinDatos.length]],
     lista: !clientes().length ? sinClientes() : filas.length ? `<div class="tabla">${filas.join('')}</div>`

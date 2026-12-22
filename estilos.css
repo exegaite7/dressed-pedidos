@@ -68,6 +68,22 @@ nav [aria-current], #menu-mas [aria-current] { color: var(--texto); font-weight:
 nav [aria-current] .icono { color: var(--dorado); }
 #cuantos-deben { margin-left: auto; min-width: 1.5rem; padding: 0 var(--e2); border-radius: 1rem; background: color-mix(in srgb, var(--g-rojo) 22%, transparent); color: var(--rojo); font-size: var(--t-chico); font-weight: 600; text-align: center; }
 #cuantos-deben:empty { display: none; }
+/* Avisos para mandar: dorado, porque es algo bueno para hacer, no una deuda */
+.cuantos-avisos { margin-left: auto; min-width: 1.5rem; padding: 0 var(--e2); border-radius: 1rem; background: color-mix(in srgb, var(--dorado) 18%, transparent); color: var(--dorado); font-size: var(--t-chico); font-weight: 600; text-align: center; }
+.cuantos-avisos:empty { display: none; }
+/* Modo en fila */
+.progreso-fila { display: flex; align-items: center; gap: var(--e3); color: var(--gris); font-size: var(--t-chico); margin-bottom: var(--e4); }
+/* Una barra de verdad (<progress>): la seguridad de la página no deja poner el ancho con style="" */
+.barra-fila { flex: 1; height: .375rem; border: 0; border-radius: 1rem; background: var(--linea); overflow: hidden; appearance: none; }
+.barra-fila::-webkit-progress-bar { background: var(--linea); }
+.barra-fila::-webkit-progress-value { background: var(--dorado); border-radius: 1rem; }
+.barra-fila::-moz-progress-bar { background: var(--dorado); border-radius: 1rem; }
+.titulo-fila { font-weight: 600; font-size: 1.125rem; }
+.mensaje-fila { margin: var(--e4) 0 var(--e3); padding: var(--e4); background: var(--hoja-2); border-radius: var(--radio); white-space: pre-line; overflow-wrap: anywhere; }
+.fila-pie { justify-content: space-between; }
+.fila-pie .principal { display: inline-flex; align-items: center; gap: var(--e2); }
+.fila-pie .principal .icono { width: 1.125rem; height: 1.125rem; }
+.fila-fin { text-align: center; padding-block: var(--e8); }
 .cuenta { margin-top: auto; display: flex; align-items: center; gap: var(--e3); padding: var(--e2); text-align: left; background: var(--hoja); border: 1px solid var(--linea); border-radius: var(--radio); transition: border-color var(--rapido); }
 .cuenta:hover { border-color: var(--borde); }
 .falta-entrar, .falta-entrar:hover { border-color: var(--dorado); }
@@ -394,6 +410,7 @@ legend { margin-bottom: var(--e1); }
   .lado nav button:hover, .lado nav [aria-current] { background: none; }
   .lado nav button.mas { justify-self: center; width: 3.25rem; min-height: 3.25rem; background: var(--dorado); color: var(--sobre-dorado); border-radius: var(--radio-g); }
   .mas .icono { width: 1.75rem; height: 1.75rem; }
+  .lado nav .cuantos-avisos { position: absolute; top: .375rem; left: 55%; min-width: 1.125rem; padding: 0 .25rem; margin: 0; background: var(--dorado); color: var(--sobre-dorado); font-size: .6875rem; line-height: 1.125rem; }
   #cuantos-deben { position: absolute; top: .375rem; left: 55%; min-width: 1.125rem; padding: 0 .25rem; margin: 0; background: var(--g-rojo); color: #fff; font-size: .6875rem; line-height: 1.125rem; }
   main { padding: var(--e4) var(--e3) 6.5rem; }
   .cabecera-accion { padding-inline: var(--e1); }
