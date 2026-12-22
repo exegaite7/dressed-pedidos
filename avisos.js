@@ -35,6 +35,10 @@ const premiosEnTexto = c => Object.keys(PREMIO_TEXTO).filter(p => premiosDe(c).i
 // Con el motivo, para que se entienda de dónde salió el premio
 function premioConMotivo(c, conTarjeta = true) {
   const p = premiosDe(c);
+  // Los dos 10% (el de ahora y el que le quedó) en una frase, sin repetir "usar"
+  if (p.length === 2 && p.includes('10% de descuento') && p.includes('10% de la tarjeta anterior')) {
+    return `usar dos descuentos del 10%: uno por alcanzar las ${META_DIEZ} compras${conTarjeta ? ' en tu tarjeta de fidelidad' : ''} y otro que te quedó de tu tarjeta anterior`;
+  }
   const diez = p.includes('10% de descuento') && `usar tu 10% de descuento por alcanzar las ${META_DIEZ} compras`;
   const remera = p.includes('Remera gratis') && `reclamar tu remera gratis por alcanzar las ${META_REMERA}${diez ? '' : ' compras'}`;
   // En el de inactivos la frase ya empieza con "tu tarjeta de fidelidad"
@@ -87,18 +91,17 @@ function mensajeAviso(c, grupo, puedeConsultar) {
   const nombre = c.nombre.replace(/\(.*?\)/g, '').trim().split(' ')[0];
   const pts = puntosDe(c);
   const sigue = proximoPremio(c);
-  const falta = sigue && `${sigue.faltan === 1 ? 'te falta 1 compra' : `te faltan ${sigue.faltan} compras`} para ${sigue.texto}`;
+  // El mismo texto en "Les falta poco" y en inactivos: qué gana y cuándo lo usa
+  const falta = sigue && `${sigue.faltan === 1 ? 'te falta 1 compra' : `te faltan ${sigue.faltan} compras`} para obtener `
+    + (sigue.id === 'diez' ? 'el beneficio del 10% de descuento en tu próxima compra' : 'tu remera gratis');
   let t;
   if (grupo === 'premio') t = `¡Hola ${nombre}! Te escribo de Dressed ⚡ Ya podés ${premioConMotivo(c)}. Avisame cuando quieras aprovecharlo.`;
-  // Dice qué gana y cuándo lo puede usar, para que den ganas de volver
-  else if (grupo === 'falta') t = `¡Hola ${nombre}! Te escribo de Dressed ⚡ Ya casi: en tu tarjeta de fidelidad de Dressed, `
-    + `${sigue.faltan === 1 ? 'te falta 1 compra' : `te faltan ${sigue.faltan} compras`} para obtener `
-    + `${sigue.id === 'diez' ? 'el beneficio del 10% de descuento en tu próxima compra' : 'tu remera gratis'}.`;
+  else if (grupo === 'falta') t = `¡Hola ${nombre}! Te escribo de Dressed ⚡ Ya casi: en tu tarjeta de fidelidad de Dressed, ${falta}.`;
   else {
     const tiene = premiosEnTexto(c);
     const inicio = `¡Hola ${nombre}! Te escribo de Dressed ⚡ Hace un tiempo que no te vemos.`;
     // Ya usó los dos premios: le agradecemos y lo invitamos a empezar otra
-    if (!tiene && !sigue) t = `${inicio} Ya completaste tu tarjeta de fidelidad, ¡gracias por bancarnos! Escribime y arrancamos una nueva.`;
+    if (!tiene && !sigue) t = `${inicio} Ya completaste tu tarjeta de fidelidad, ¡gracias por bancarnos! En tu próxima compra arrancás una nueva.`;
     // Con premio, el motivo ya dice cuántas compras tiene: no lo repetimos
     else t = `${inicio} Acordate de tu tarjeta de fidelidad: `
       + (tiene ? `ya podés ${premioConMotivo(c, false)}` : [pts && `llevás ${plural(pts, 'compra', 'compras')}`, falta].filter(Boolean).join(' y '))
