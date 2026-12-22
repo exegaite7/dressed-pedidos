@@ -24,7 +24,9 @@ y en cada pedido podés marcar varias promociones y cambiar el número. Con 4 co
 
 - **Página**: <https://dressed-pedidos.web.app> (Firebase Hosting, proyecto `dressed-pedidos`).
 - **Publicar un cambio**: en esta carpeta, `npx firebase-tools deploy --only hosting --project dressed-pedidos`.
-  Solo sube la página: las reglas de la base se siguen publicando a mano en la consola.
+  Solo sube la página.
+- **Publicar las reglas de la base** (si cambiaste `firestore.rules`): `npx firebase-tools deploy --only firestore:rules --project dressed-pedidos`.
+  Siempre antes que la página, si la página guarda un dato nuevo.
 - La dirección vieja (`exegaite7.github.io/dressed-pedidos`) sale de la rama `gh-pages` de GitHub
   y solo redirige a la nueva, así siguen andando los QR y links que ya repartiste.
 

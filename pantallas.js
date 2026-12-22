@@ -599,6 +599,17 @@ function formBorrarCliente(c) {
     ${pieModal('Borrar cliente')}</form>`;
 }
 
+// Las tarjetas que ya llenó, con sus premios. Se puede tildar un premio viejo cuando lo usa.
+function tarjetasAnteriores(c) {
+  if (!c.completas.length) return '';
+  const fila = (t, i) => `<li><span><strong>${i + 1}.ª</strong> ${t.fecha ? fechaCorta(t.fecha) : 'sin fecha'}</span>
+    ${tilde(`vieja10-${i}`, 'Usó el 10%', t.uso10)}${tilde(`viejaRemera-${i}`, 'Retiró la remera', t.usoRemera)}</li>`;
+  const v = viejosSinUsar(c);
+  return `<div class="campo"><span class="etiqueta">Tarjetas anteriores · ahora va por la N.º ${c.completas.length + 1}</span>
+    <ul class="anteriores">${c.completas.map(fila).join('')}</ul>
+    ${v.diez || v.remera ? `<p class="nota">Le quedó sin usar: ${[v.diez && 'el 10%', v.remera && 'la remera'].filter(Boolean).join(' y ')}. Lo ve en su tarjeta y te aparece en Avisos.</p>` : ''}</div>`;
+}
+
 // ---------- Ventana: cliente ----------
 function formCliente(c, esNuevo = false) {
   const lista = pedidosDe(c.id);
@@ -609,6 +620,8 @@ function formCliente(c, esNuevo = false) {
         <p class="tarjeta-pie"><span>${esc(c.nombre)}</span><strong>${plural(pts, 'compra', 'compras')}</strong></p></div>
       <div class="canjes">${tilde('uso10', 'Ya usó el 10%', c.uso10)}${tilde('usoRemera', 'Ya retiró la remera', c.usoRemera)}
         ${pts >= META_REMERA && c.usoRemera ? `<button type="button" class="boton" data-accion="tarjeta-nueva">Empezar tarjeta nueva (descuenta ${META_REMERA} compras)</button>` : ''}</div>
+      ${contador('completas', 'Tarjetas que ya completó', c.completas.length)}
+      ${tarjetasAnteriores(c)}
       ${tarjetasPublicas().problemas.has(c.id) ? `<p class="nota">${tarjetasPublicas().problemas.get(c.id)}</p>` : ''}` : ''}
       <div class="dos">${campo('nombre', 'Nombre y apellido', esNuevo ? '' : c.nombre)}${campo('contacto', 'WhatsApp o Instagram', c.contacto)}</div>
       <div class="links">${botonChat(c, true)}</div>

@@ -18,8 +18,11 @@ service cloud.firestore {
       // Aunque la página tuviera un error, acá no entra ningún otro dato
       allow create, update: if esDressed()
         && llave.matches('^[a-z0-9]+(-[a-z0-9]+)+$')
-        && request.resource.data.keys().hasOnly(['puntos', 'uso10', 'usoRemera', 'meta10', 'metaRemera'])
-        && request.resource.data.puntos is int;
+        && request.resource.data.keys().hasOnly(['puntos', 'uso10', 'usoRemera', 'meta10', 'metaRemera', 'numero', 'previo10', 'previoRemera'])
+        && request.resource.data.puntos is int
+        && (!('numero' in request.resource.data) || (request.resource.data.numero is int && request.resource.data.numero >= 2 && request.resource.data.numero <= 51))
+        && (!('previo10' in request.resource.data) || (request.resource.data.previo10 is int && request.resource.data.previo10 >= 1 && request.resource.data.previo10 <= 50))
+        && (!('previoRemera' in request.resource.data) || (request.resource.data.previoRemera is int && request.resource.data.previoRemera >= 1 && request.resource.data.previoRemera <= 50));
     }
 
     match /users/{userId}/{tipo}/{id} {

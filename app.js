@@ -311,6 +311,10 @@ function guardarPago() {
   aviso(`Pago de ${plata(monto)} registrado`, () => guardar([['pedidos', antes]]));
 }
 
+// Las que sumás a mano van sin fecha y con los premios usados: si no, destildalos
+const cuantasCompletas = (lista, n) => (n <= lista.length ? lista.slice(0, n)
+  : [...lista, ...Array.from({ length: Math.min(50, n) - lista.length }, () => ({ fecha: '', uso10: true, usoRemera: true }))]);
+
 function guardarCliente() {
   const { registro: c, esNuevo } = abierto;
   const nombre = f('nombre').value.trim().replace(/\s+/g, ' ');
@@ -329,6 +333,13 @@ function guardarCliente() {
     usoRemera: f('usoRemera') ? f('usoRemera').checked : c.usoRemera,
     // Las compras se muestran sumadas (base + pedidos nuevos). Guardamos solo la base.
     puntosBase: aNumero(f('puntos').value) - puntosNuevos(c.id),
+    // Si corregís el número a mano: las que sumás quedan "sin fecha" y, si
+    // bajás, se quitan las últimas. Las fechas de las otras no se tocan.
+    completas: f('completas') ? cuantasCompletas(c.completas.map((t, i) => ({
+      ...t,
+      uso10: f(`vieja10-${i}`) ? f(`vieja10-${i}`).checked : t.uso10,
+      usoRemera: f(`viejaRemera-${i}`) ? f(`viejaRemera-${i}`).checked : t.usoRemera,
+    })), aNumero(f('completas').value)) : c.completas,
   }]]);
   cerrarModal(true);
   dibujar();
@@ -552,10 +563,11 @@ const ACCIONES = {
   },
   'tarjeta-nueva': () => {
     const c = datos.clientes[abierto.registro.id];
-    guardar([['clientes', { ...c, puntosBase: c.puntosBase - META_REMERA, uso10: false, usoRemera: false, avisos: [] }]]);
+    guardar([['clientes', { ...c, puntosBase: c.puntosBase - META_REMERA, uso10: false, usoRemera: false, avisos: [], completas: [...c.completas, { fecha: hoy(), uso10: c.uso10, usoRemera: c.usoRemera }] }]]);
     cerrarModal(true);
     dibujar();
-    aviso(`Tarjeta nueva para ${c.nombre}`, () => guardar([['clientes', c]]));
+    // Si no usó el 10%, no se pierde: queda pendiente de la tarjeta anterior
+    aviso(`Tarjeta nueva para ${c.nombre}${c.uso10 ? '' : '. Le quedó el 10% de la anterior'}`, () => guardar([['clientes', c]]));
   },
   // El link abre WhatsApp por su cuenta. No podemos saber si al final lo mandaste:
   // lo anotamos igual y, si no fue así, se corrige en el filtro "Enviados".

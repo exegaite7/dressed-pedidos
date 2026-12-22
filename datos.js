@@ -101,6 +101,14 @@ function limpiarPedido(p) {
   };
 }
 
+// Una tarjeta terminada. Si vino solo la fecha (versión anterior), damos los premios por usados.
+function limpiarCompleta(t) {
+  if (typeof t === 'string') return { fecha: fecha(t), uso10: true, usoRemera: true };
+  return { fecha: fecha(t?.fecha), uso10: !!t?.uso10, usoRemera: !!t?.usoRemera };
+}
+// Lo que le quedó sin usar de tarjetas anteriores
+const viejosSinUsar = c => ({ diez: c.completas.filter(t => !t.uso10).length, remera: c.completas.filter(t => !t.usoRemera).length });
+
 function limpiarCliente(c) {
   return {
     id: texto(c.id, 80),
@@ -113,6 +121,8 @@ function limpiarCliente(c) {
     uso10: !!c.uso10,
     usoRemera: !!c.usoRemera,
     aceptaAvisos: !!c.aceptaAvisos,        // nos dijo que sí a recibir WhatsApp
+    // Las tarjetas que ya llenó: cuándo y si usó cada premio. Fecha '' = cargada a mano.
+    completas: (Array.isArray(c.completas) ? c.completas : []).map(limpiarCompleta).slice(0, 50),
     // Qué avisos ya le mandaste, para no repetirlos
     avisos: (Array.isArray(c.avisos) ? c.avisos : []).map(a => ({ clave: texto(a?.clave, 80), fecha: fecha(a?.fecha) })).filter(a => a.clave).slice(-20),
     actualizado: Math.max(0, entero(c.actualizado)),
@@ -282,6 +292,7 @@ function unirClientes(a, b) {
       // El permiso es del número que queda, no del otro
       aceptaAvisos: b.contacto ? b.aceptaAvisos : a.aceptaAvisos,
       avisos: [...a.avisos, ...b.avisos],
+      completas: [...a.completas, ...b.completas].sort((x, y) => x.fecha.localeCompare(y.fecha)),
       // Las compras de los pedidos viajan con cada pedido: acá sumamos solo las
       // que estaban anotadas a mano o venían de Notion, para no contar doble.
       puntosBase: puntosDe(b) + puntosDe(a) - puntosNuevos(b.id) - puntosNuevos(a.id),
@@ -296,6 +307,10 @@ function premiosDe(c) {
   const lista = [];
   if (pts >= META_REMERA && !c.usoRemera) lista.push('Remera gratis');
   if (pts >= META_DIEZ && !c.uso10) lista.push('10% de descuento');
+  // Lo que quedó de tarjetas anteriores también se puede usar
+  const viejos = viejosSinUsar(c);
+  if (viejos.remera) lista.push('Remera de la tarjeta anterior');
+  if (viejos.diez) lista.push('10% de la tarjeta anterior');
   return lista;
 }
 
@@ -339,7 +354,13 @@ const clienteExacto = nombre => clientes().find(c => simple(c.nombre) === simple
 // ---------- Tarjetas que consultan los clientes ----------
 const linkTarjetas = () => new URL('tarjeta.html', location.href).href;
 // TODO lo que se hace público. Ni teléfono, ni pedidos, ni deudas, ni notas.
-const tarjetaPublica = c => ({ puntos: puntosDe(c), uso10: c.uso10, usoRemera: c.usoRemera, meta10: META_DIEZ, metaRemera: META_REMERA });
+const tarjetaPublica = c => ({
+  puntos: puntosDe(c), uso10: c.uso10, usoRemera: c.usoRemera, meta10: META_DIEZ, metaRemera: META_REMERA,
+  ...(c.completas.length ? { numero: c.completas.length + 1 } : {}), // "Tarjeta N.º 2"
+  // Premios que le quedaron de tarjetas anteriores, solo si hay
+  ...(viejosSinUsar(c).diez ? { previo10: viejosSinUsar(c).diez } : {}),
+  ...(viejosSinUsar(c).remera ? { previoRemera: viejosSinUsar(c).remera } : {}),
+});
 
 // Otras llaves para buscar a este cliente: sin el segundo nombre, usando ese
 // como primero, o con los "Otros nombres" de su ficha. De los apodos comunes

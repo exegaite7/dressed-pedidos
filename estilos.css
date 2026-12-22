@@ -278,6 +278,12 @@ textarea { width: 100%; min-height: 6rem; padding: var(--e3); font: inherit; col
 .cliente .tarjeta .logo { width: 7rem; }
 .cliente .tarjeta-pie span { text-transform: capitalize; overflow-wrap: anywhere; min-width: 0; }
 .cliente .tarjeta-pie strong { white-space: nowrap; }
+/* Tarjetas anteriores en la ficha: número y fecha, y los dos tildes */
+.anteriores { list-style: none; display: grid; gap: var(--e2); }
+.anteriores li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e6); }
+.anteriores li > span { min-width: 6rem; }
+/* "Tarjeta N.º 2": una etiqueta chica, que no compita con el título */
+.numero-tarjeta { justify-self: center; margin: calc(-1 * var(--e2)) auto 0; padding: var(--e1) var(--e3); border: 1px solid var(--dorado); border-radius: 999px; color: var(--dorado); font-size: var(--t-chico); font-weight: 600; width: fit-content; }
 .cerrado > :not(#portada, #aviso) { display: none !important; }
 .cliente-portada { min-height: 100dvh; display: grid; align-content: center; justify-items: center; gap: var(--e4); padding: var(--e6) var(--e4); text-align: center; }
 .cliente-portada .boton { min-height: 3rem; text-decoration: none; }

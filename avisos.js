@@ -23,15 +23,26 @@ const diasDesde = iso => {
   return Math.round((dia(hoy()) - dia(iso)) / 864e5);
 };
 
-const PREMIO_TEXTO = { '10% de descuento': 'tu 10% de descuento', 'Remera gratis': 'tu remera gratis' };
-const premiosEnTexto = c => premiosDe(c).reverse().map(p => PREMIO_TEXTO[p]).join(' y ');
+// En este orden se nombran: primero los de la tarjeta actual
+const PREMIO_TEXTO = {
+  '10% de descuento': 'tu 10% de descuento',
+  'Remera gratis': 'tu remera gratis',
+  '10% de la tarjeta anterior': 'el 10% que te quedó de tu tarjeta anterior',
+  'Remera de la tarjeta anterior': 'la remera que te quedó de tu tarjeta anterior',
+};
+const premiosEnTexto = c => Object.keys(PREMIO_TEXTO).filter(p => premiosDe(c).includes(p)).map(p => PREMIO_TEXTO[p]).join(' y ');
 
 // Con el motivo, para que se entienda de dónde salió el premio
-function premioConMotivo(c) {
+function premioConMotivo(c, conTarjeta = true) {
   const p = premiosDe(c);
   const diez = p.includes('10% de descuento') && `usar tu 10% de descuento por alcanzar las ${META_DIEZ} compras`;
   const remera = p.includes('Remera gratis') && `reclamar tu remera gratis por alcanzar las ${META_REMERA}${diez ? '' : ' compras'}`;
-  return `${[diez, remera].filter(Boolean).join(' y ')} en tu tarjeta de fidelidad`;
+  // En el de inactivos la frase ya empieza con "tu tarjeta de fidelidad"
+  const actual = (diez || remera) && `${[diez, remera].filter(Boolean).join(' y ')}${conTarjeta ? ' en tu tarjeta de fidelidad' : ''}`;
+  // Lo de la tarjeta anterior va en una sola frase, para no repetir "de tu tarjeta anterior"
+  const viejos = [p.includes('10% de la tarjeta anterior') && 'usar el 10% de descuento', p.includes('Remera de la tarjeta anterior') && 'reclamar la remera gratis'].filter(Boolean);
+  const anterior = viejos.length && `${viejos.join(' y ')} que te ${viejos.length > 1 ? 'quedaron' : 'quedó'} de tu tarjeta anterior`;
+  return [actual, anterior].filter(Boolean).join(' y ');
 }
 
 // El premio que sigue y cuánto falta, o null si ya no queda ninguno
@@ -57,7 +68,7 @@ function avisoPara(c) {
   const premios = premiosDe(c);
   if (premios.length) {
     const clave = 'premio:' + premios.join('+');
-    if (!mandado(clave)) return { grupo: 'premio', clave, motivo: `Puede usar ${premiosEnTexto(c).replaceAll('tu ', 'su ')}` };
+    if (!mandado(clave)) return { grupo: 'premio', clave, motivo: `Puede usar ${premiosEnTexto(c).replaceAll('tu ', 'su ').replaceAll('te quedó', 'le quedó')}` };
   }
   const sigue = proximoPremio(c);
   // Sin ninguna compra no está "cerca" de nada
@@ -85,8 +96,9 @@ function mensajeAviso(c, grupo, puedeConsultar) {
     const inicio = `¡Hola ${nombre}! Te escribo de Dressed ⚡ Hace un tiempo que no te vemos.`;
     // Ya usó los dos premios: le agradecemos y lo invitamos a empezar otra
     if (!tiene && !sigue) t = `${inicio} Ya completaste tu tarjeta de fidelidad, ¡gracias por bancarnos! Escribime y arrancamos una nueva.`;
+    // Con premio, el motivo ya dice cuántas compras tiene: no lo repetimos
     else t = `${inicio} Acordate de tu tarjeta de fidelidad: `
-      + [pts && `llevás ${plural(pts, 'compra', 'compras')}`, tiene ? `ya podés usar ${tiene}` : falta].filter(Boolean).join(' y ')
+      + (tiene ? `ya podés ${premioConMotivo(c, false)}` : [pts && `llevás ${plural(pts, 'compra', 'compras')}`, falta].filter(Boolean).join(' y '))
       + '. ¿Querés que te muestre lo nuevo?'; // una pregunta es más fácil de responder
   }
   // El link solo si va a encontrar su tarjeta: si no, le mostraría un error

@@ -47,7 +47,7 @@ async function iniciar() {
   // Deja las tarjetas públicas igual que tus clientes. Compara y manda solo las
   // diferencias: sirve igual si cargaste un pedido, corregiste un punto, borraste
   // un cliente o le cambiaste el nombre, y se corrige sola si algo falló antes.
-  const firma = t => JSON.stringify([t.puntos, t.uso10, t.usoRemera, t.meta10, t.metaRemera]);
+  const firma = t => JSON.stringify([t.puntos, t.uso10, t.usoRemera, t.meta10, t.metaRemera, t.numero || 1, t.previo10 || 0, t.previoRemera || 0]);
   async function publicarTarjetas() {
     // Sin todos los datos de la nube, las cuentas darían mal
     if (!uid || !tarjetas || !listos.has('clientes') || !listos.has('pedidos')) return;

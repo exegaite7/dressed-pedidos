@@ -49,7 +49,7 @@ function estadoPremio(puntos, meta, usado) {
   return [`${meta - puntos === 1 ? 'Te falta' : 'Te faltan'} ${plural(meta - puntos, 'compra', 'compras')}`, ''];
 }
 
-function dibujar({ puntos, uso10, usoRemera, meta10, metaRemera }) {
+function dibujar({ puntos, uso10, usoRemera, meta10, metaRemera, tarjetaN, previo10, previoRemera }) {
   const fila = el('div', 'rayos grandes', '', Array.from({ length: metaRemera }, (_, i) => {
     const premio = i + 1 === meta10 ? '10%' : i + 1 === metaRemera ? 'Remera' : '';
     return el('span', 'sello', '', [rayo(i < puntos), el('small', '', premio)]);
@@ -61,12 +61,18 @@ function dibujar({ puntos, uso10, usoRemera, meta10, metaRemera }) {
     const [texto, clase] = estadoPremio(puntos, meta, usado);
     return el('li', '', '', [el('span', '', premio), el('span', clase, texto)]);
   });
-  const hayPremio = (puntos >= meta10 && !uso10) || (puntos >= metaRemera && !usoRemera);
+  // Lo que le quedó de la tarjeta anterior también es suyo
+  for (const [premio, hay] of [['10% de tu tarjeta anterior', previo10], ['Remera de tu tarjeta anterior', previoRemera]]) {
+    if (hay) renglones.push(el('li', '', '', [el('span', '', premio), el('span', 'listo', 'Listo para usar')]));
+  }
+  const hayPremio = (puntos >= meta10 && !uso10) || (puntos >= metaRemera && !usoRemera) || previo10 > 0 || previoRemera > 0;
   const otro = el('button', 'boton', 'Consultar otro nombre');
   otro.addEventListener('click', () => { mostrar(false); campo.value = ''; campo.focus(); });
 
   zona.replaceChildren(
     el('h1', '', 'Tu tarjeta de fidelidad'),
+    // Desde la segunda, para que vea que es cliente de hace rato
+    ...(tarjetaN > 1 ? [el('p', 'numero-tarjeta', `Tarjeta N.º ${tarjetaN}`)] : []),
     el('div', 'tarjeta', '', [logo(), fila, el('p', 'tarjeta-pie', '', [el('span', '', actual), el('strong', '', plural(puntos, 'compra', 'compras'))])]),
     el('ul', 'premios', '', renglones),
     el('p', 'bajada', hayPremio ? 'Tenés un premio: avisanos en tu próxima compra.' : 'Seguí sumando compras para tu próximo premio.'),
@@ -117,6 +123,9 @@ async function pedirUna(nombre) {
     usoRemera: !!c.usoRemera?.booleanValue,
     meta10: numero('meta10', 4),
     metaRemera: Math.min(20, numero('metaRemera', 8)),
+    tarjetaN: Math.max(1, numero('numero', 1)), // cuántas tarjetas lleva, contando esta
+    previo10: numero('previo10', 0),         // premios que le quedaron de tarjetas anteriores
+    previoRemera: numero('previoRemera', 0),
   };
 }
 
