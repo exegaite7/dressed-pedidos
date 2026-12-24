@@ -15,6 +15,7 @@ Funciona sin internet y se sincroniza entre la PC y el celular.
 - **QR para clientes**: en Tarjeta de fidelidad. Es uno solo para todos: escriben su nombre y apellido y ven sus compras y premios, nada más. Quien tiene una sola palabra de nombre no puede consultar hasta que le agregues el apellido (filtro "No puede consultar"). Reconoce apodos comunes (Santi = Santiago, lista en `apodos.js`); los demás se anotan en la ficha, en "Otros nombres".
 - **Reportes**: ventas mes a mes y mejores clientes.
 - **Borrar un cliente**: tocá su nombre y, al final de la ficha, "Borrar cliente". Si está repetido, podés pasarle sus pedidos y compras al otro.
+- **Ventas de la web**: se anotan solas en Pedidos, ya pagadas, mientras la página está abierta. Si el comprador ya es cliente (mismo celular o nombre) se suma a su ficha. Si devolvés plata desde el panel de la tienda, se descuenta sola del pedido. En Ajustes → Tienda web ves si está conectada.
 - **Ajustes**: promociones (agregar, editar y quitar), importar, copia de seguridad y cuenta.
 
 Cada prenda suma 1 compra. Con promoción suma lo que diga esa promoción (2x1: cada 2 prendas, 1 compra),
@@ -64,6 +65,7 @@ tienen datos de tus clientes. `.gitignore` ya los bloquea si los ponés acá por
 | `apodos.js` | Qué apodo corresponde a qué nombre |
 | `qr.js` | Dibuja el código QR |
 | `tarjeta.html`, `tarjeta.js` | La página que ve el cliente, separada del tablero |
+| `web.js` | Convierte cada venta de la tienda web en un pedido |
 | `nube.js` | Cuenta de Google y sincronización |
 | `sw.js` | Hace que abra sin internet |
 | `firestore.rules` | Reglas de seguridad: cada cuenta ve solo lo suyo, y de las tarjetas públicas solo se puede pedir una, por nombre |

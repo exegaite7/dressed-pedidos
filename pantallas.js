@@ -258,6 +258,10 @@ function vistaAjustes(ui) {
     fuera: '<p>Entrá con tu cuenta de Google en la PC y en el celular para ver lo mismo en los dos.</p><button class="boton" data-accion="entrar">Entrar con Google</button>',
     dentro: `<p>Conectado como ${esc(ui.nube.usuario)}. ${n ? plural(n, 'cambio por subir', 'cambios por subir') + '.' : ui.nube.bajando ? 'Bajando tus datos…' : 'Todo al día.'}</p><button class="boton" data-accion="salir">Cerrar sesión</button>`,
   }[ui.nube.estado];
+  const w = ui.nube.web;
+  const web = ui.nube.estado !== 'dentro' ? 'Entrá con tu cuenta de Google para traer las ventas.' : !w ? 'Conectando con la tienda…'
+    : w.error ? 'No se pudo conectar con la tienda. Se vuelve a probar sola cada 2 minutos.'
+    : `Conectada: ${plural(w.ventas, 'venta cobrada', 'ventas cobradas')}.${w.prueba ? ` Además hay ${w.prueba} de prueba, que no se anotan.` : ''}`;
   return {
     cabecera: '<h1>Ajustes</h1>',
     filtros: null,
@@ -266,6 +270,7 @@ function vistaAjustes(ui) {
         <ul class="pagos promos">${promos().map(x => `<li><div><p>${esc(x.nombre)}</p><p class="sublinea">${reglaPromo(x)}</p></div><div class="promo-botones"><button class="enlace" data-accion="editar-promo" data-id="${esc(x.id)}" data-foco="promo-${esc(x.id)}" aria-label="Editar ${esc(x.nombre)}">Editar</button><button class="enlace rojo" data-accion="quitar-promo" data-id="${esc(x.id)}" aria-label="Quitar ${esc(x.nombre)}">Quitar</button></div></li>`).join('') || '<li class="sublinea">No hay promociones</li>'}</ul>
         ${promoNueva()}</section>
       <section><h2>PC y celular</h2>${cuenta}${ui.nube.error ? `<p class="error">${esc(ui.nube.error)}</p>` : ''}</section>
+      <section><h2>Tienda web</h2><p>Las ventas de la página se anotan solas en Pedidos mientras tenés esto abierto.</p><p>${web}</p></section>
       <section><h2>Importar</h2><p>Sirve para el archivo de Notion y para recuperar una copia. No duplica: si algo ya está, queda la versión más nueva.</p>
         <label class="boton archivo">Elegir archivo<input type="file" accept=".json,application/json" data-cambio="importar"></label></section>
       <section><h2>Copia de seguridad</h2><p>Descarga todos tus pedidos y clientes en un archivo. Tiene datos de tus clientes: guardalo en un lugar privado.</p>

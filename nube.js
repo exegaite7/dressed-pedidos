@@ -133,6 +133,7 @@ async function iniciar() {
       if (!foto.metadata.fromCache && !listos.has(tipo)) {
         listos.add(tipo);
         subir();
+        traerVentas();
       } else if (Object.keys(nuevos).length) publicarTarjetas();
       app.setNube({ bajando: listos.size + fallados.size < TIPOS.length });
     }, e => {
@@ -143,8 +144,40 @@ async function iniciar() {
     });
   }
 
+  // ---------- Ventas de la tienda web ----------
+  // Esperamos a tener TODOS los pedidos y clientes de la nube: si no, podríamos anotar
+  // de nuevo una venta que ya cargó (y quizás editaste) en el otro dispositivo.
+  let buscando = false;
+  // Solo si cambió: redibujar Ajustes cada 2 minutos te borraría lo que estés escribiendo
+  let mostrado = '';
+  const mostrarWeb = web => { if (mostrado !== JSON.stringify(web)) { mostrado = JSON.stringify(web); app.setNube({ web }); } };
+  async function traerVentas() {
+    if (buscando || !uid || !listos.has('pedidos') || !listos.has('clientes') || document.hidden || !navigator.onLine || modal.open) return;
+    buscando = true;
+    try {
+      const ficha = await auth.currentUser.getIdToken(); // la firma Google y dura una hora
+      const r = await fetch(`${TIENDA_WEB}/api/ventas`, { headers: { Authorization: `Bearer ${ficha}` }, cache: 'no-store', signal: AbortSignal.timeout(15000) });
+      if (!r.ok) throw new Error(`la tienda respondió ${r.status}`);
+      const { ventas, prueba, devoluciones = [] } = await r.json();
+      if (!uid || modal.open) return; // cerraste sesión o abriste un pedido mientras tanto: va en la próxima
+      const n = anotarVentas(ventas);
+      const dev = anotarDevoluciones(devoluciones); // después, por si la venta recién entra
+      mostrarWeb({ ventas: ventas.length, prueba });
+      if (n || dev) {
+        app.dibujar();
+        app.aviso([n && (n === 1 ? 'Entró 1 venta de la web' : `Entraron ${n} ventas de la web`),
+          dev && (dev === 1 ? 'Se descontó 1 devolución de la web' : `Se descontaron ${dev} devoluciones de la web`)].filter(Boolean).join('. '));
+      }
+    } catch (e) {
+      console.warn('Ventas de la web:', e.message); // se reintenta sola; lo demás sigue andando
+      mostrarWeb({ error: true });
+    } finally { buscando = false; }
+  }
+  setInterval(traerVentas, 2 * 60000);
+  document.addEventListener('visibilitychange', traerVentas);
+
   window.nube = {
-    subir,
+    subir, traerVentas,
     async entrar() {
       const google = new A.GoogleAuthProvider();
       google.setCustomParameters({ prompt: 'select_account' });

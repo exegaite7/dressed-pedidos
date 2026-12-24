@@ -92,6 +92,8 @@ function limpiarPedido(p) {
       monto: Math.max(0, entero(x?.monto)),
       metodo: texto(x?.metodo, 40),
     })),
+    // Cuánto de lo devuelto en la tienda web ya se descontó acá: evita restarlo dos veces
+    devueltoWeb: Math.max(0, Number(p.devueltoWeb) || 0),
     metodo: texto(p.metodo, 40),
     contacto: texto(p.contacto),
     recordatorio: texto(p.recordatorio, 1000),
